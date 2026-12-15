@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path");
 const [repos, build] = process.argv.slice(2);
 const FOLDERS = new Set(["block", "blocks", "item", "items", "entity", "particle", "vehicle", "models", "clothing"]);
-const LEVELS = [["La Papeterie - Low 32x32", 0.5, "low"], ["La Papeterie - High 128x128", 2, "high"], ["La Papeterie - Very High 256x256", 4, "very_high"], ["La Papeterie - Ultra 512x512", 8, "realistic"]];
+const LEVELS = [["La Papeterie - Low 32x32", 0.5, "low"], ["La Papeterie - High 128x128", 2, "high"], ["La Papeterie - Very High 256x256", 4, "very_high"], ["La Papeterie - Ultra 512x512", 8, "ultra"], ["La Papeterie - Réaliste", 8, "realistic"]];
 const walk = (d) => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]) : [];
 const size = (f) => { const b = fs.readFileSync(f).subarray(0, 24); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const same = (a, b) => Buffer.compare(fs.readFileSync(a), fs.readFileSync(b)) === 0;
@@ -42,6 +42,7 @@ for (const [pack, k, dirName] of LEVELS) {
           miss++; bad.push(`${pack}: manque ${rel}`); continue;
         }
         const s = size(target);
+        if (pack.includes("Ultra")) { if (s[0] >= b[0] * 4) ok++; else { wrong++; bad.push(`${pack}: trop petite ${rel} ${s.join("x")}`); } continue; }
         if (s[0] === tw && s[1] === th) ok++; else { wrong++; bad.push(`${pack}: taille ${rel} ${s.join("x")} attendu ${tw}x${th}`); }
       }
     }

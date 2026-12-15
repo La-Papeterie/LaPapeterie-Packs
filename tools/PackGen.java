@@ -31,7 +31,8 @@ public class PackGen {
         new Level("low", "low", "La Papeterie - Low 32x32", 32, 0.5, "Textures des mods La Papeterie en 32x32"),
         new Level("high", "high", "La Papeterie - High 128x128", 128, 2, "Textures des mods La Papeterie en 128x128"),
         new Level("very_high", "very_high", "La Papeterie - Very High 256x256", 256, 4, "Textures des mods La Papeterie en 256x256"),
-        new Level("ultra", "realistic", "La Papeterie - Ultra 512x512", 512, 8, "Textures des mods La Papeterie en 512x512"),
+        new Level("ultra", "very_high", "La Papeterie - Ultra 512x512", 512, 8, "Textures des mods La Papeterie en 512x512"),
+        new Level("realiste", "realistic", "La Papeterie - Réaliste", 512, 8, "Textures réalistes 512x512 des mods La Papeterie (redessinées) + normales, reflets et lumières LabPBR"),
     };
 
     static final Set<String> FOLDERS = Set.of("block", "blocks", "item", "items", "entity", "particle", "vehicle", "models", "clothing");
@@ -77,11 +78,12 @@ public class PackGen {
     static void build(Level lv, Mod m, Path dir, AtomicInteger n, AtomicInteger skipped, AtomicInteger fails) throws IOException {
         Path assets = m.root.resolve("assets");
         boolean flenix = m.id.equals("flenixroads");
-        boolean ultra = lv.key.equals("ultra") && !flenix; // FlenixRoads s'arrête à 256x256 : son Ultra = son Très haute
-        double factor = flenix && lv.key.equals("ultra") ? 4 : lv.factor;
-        String madeDir = flenix && lv.key.equals("ultra") ? "very_high" : lv.dir;
+        boolean ultra = lv.key.equals("realiste") && !flenix; // « ultra » = moteur réaliste (pack Réaliste)
+        boolean up8 = lv.key.equals("ultra") && !flenix; // FlenixRoads s'arrête à 256x256 : son Ultra = son Très haute
+        double factor = flenix && (lv.key.equals("ultra") || lv.key.equals("realiste")) ? 4 : lv.factor;
+        String madeDir = flenix && (lv.key.equals("ultra") || lv.key.equals("realiste")) ? "very_high" : lv.dir;
         Path made = m.q.resolve(madeDir).resolve("assets");
-        boolean variantsOn = ultra || (flenix && (lv.key.equals("very_high") || lv.key.equals("ultra")));
+        boolean variantsOn = ultra || (flenix && (lv.key.equals("very_high") || lv.key.equals("ultra") || lv.key.equals("realiste")));
         // 1) tout ce que le mod fournit pour ce niveau (textures faites à la main, modèles 3D, états de blocs...)
         Set<String> provided = new HashSet<>();
         if (Files.isDirectory(made)) {
@@ -92,6 +94,10 @@ public class PackGen {
                     String name = p.getFileName().toString();
                     boolean variant = name.matches(".*__rv[0-9][.]png");
                     if (variant && !variantsOn) continue;
+                    if (up8 && !variant && rel.endsWith(".png") && !Files.exists(Path.of(p + ".mcmeta"))) {
+                        byte[] big = scaled(p, 2, rel.hashCode());
+                        if (big != null) { write(dir.resolve("assets").resolve(rel), big); provided.add(rel); n.incrementAndGet(); continue; }
+                    }
                     copy(p, dir.resolve("assets").resolve(rel));
                     provided.add(rel);
                     n.incrementAndGet();
