@@ -59,8 +59,9 @@ void main() {
     float d = texture(depthtex1, texcoord).r;
     vec4 v = gbufferProjectionInverse * vec4(ndcXY, d * 2.0 - 1.0, 1.0);
     float dist = length(v.xyz / v.w);
-    float fog = 1.0 - exp(-pow(dist / max(far, 64.0), 1.6) * 3.2);
-    col = mix(col, pow(fogColor, vec3(2.2)), clamp(fog, 0.0, 0.9));
+    // brume légère, seulement tout au bout de la distance d affichage (style Complementary)
+    float fog = smoothstep(0.72, 1.0, dist / max(far, 64.0));
+    col = mix(col, pow(fogColor, vec3(2.2)), fog * 0.55);
 
     outColor = vec4(col, 1.0);
     outGlow = vec4(albedo * emis * 2.5, 1.0);
