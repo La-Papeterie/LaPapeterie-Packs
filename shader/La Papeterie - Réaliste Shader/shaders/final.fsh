@@ -18,7 +18,7 @@ void main() {
     col *= 1.05;
     col = aces(col);
     float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    col = mix(vec3(l), col, 1.18);                        // couleurs ressorties
+    col = mix(vec3(l), col, 1.22);                        // couleurs ressorties
     col = col * vec3(1.02, 1.0, 0.97);                    // chaleur légère
     vec2 q = texcoord - 0.5;
     col *= 1.0 - dot(q, q) * 0.55;                        // vignette
