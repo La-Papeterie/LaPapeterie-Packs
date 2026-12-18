@@ -15,6 +15,10 @@ Un seul pack de définition à la fois (Low, High, Very High, Ultra **ou** Réal
 
 Le shader se pose dans `shaderpacks/` (dézippé ou en .zip) et s'active dans Iris. Il n'a pas d'ombres portées (pas de shadow map) : ciel, soleil, lumière des blocs et émission sont calculés d'après les cartes du pack Réaliste.
 
+## Version 1.2.0
+
+Icônes d'items de tous les mods refaites pour chaque pack (Low, High, Very High, Ultra, Réaliste). Les AirPods portés dans les oreilles sont intégrés au mod Multimédia (identiques pour tous).
+
 ## Générer
 
 Les textures dessinées à la main sont dans `source/<mod>/lapapeterie_quality/` (non versionné : copies des anciens dossiers des mods, toujours dans leur historique git).
@@ -25,4 +29,11 @@ java -Xmx8G -cp tools/out PackGen ../Repos build                                
 java -Xmx6G -cp tools/out RealisteGen "build/La Papeterie - Réaliste" "build/La Papeterie - Réaliste"   # + cartes PBR
 node tools/verify.js ../Repos build                                                # complétude
 ```
+Icônes d'items des mods (383, 5 packs) : refaites par `tools/ItemGen.java` (agrandissement lissé et affiné ; relief, reflets et bords creusés pour Réaliste ; réduction fidèle pour Low), puis copiées dans chaque pack :
+
+```bash
+javac -encoding UTF-8 -d tools/out2 tools/ItemGen.java
+java -Xmx6G -cp tools/out2 ItemGen ../Repos items-nouveaux    # sortie : items-nouveaux/<pack>/assets/...
+```
+
 Le shader est dans `shader/`.
