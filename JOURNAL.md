@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 19/12/2026 - Yahiito (+Claude) : pack Réaliste 512x512, lot 2 : 5 iPhone (dos 512x1024 avec plaque caméra et logo de l'OS en relief, tranche alu, écran de verrouillage, lentille) via tools/IphoneGen.java. Copiés dans build/ (pas dans les zips ni l'instance). Pas testé en jeu (coins arrondis, raccord plaque/dos à vérifier).
 - 19/12/2026 - Yahiito (+Claude) : nouveau pack « Réaliste 512x512 » (sans PBR, séparé du pack PBR). Lot 1 Multimédia refait en rendu procédural (tools/PilotGen.java, MatGen.java) : dessus de table DJ, AirPods en main, cuir, feutre, velours, bois, béton ciré, glace, feuille d'or, peinture poudrée. Membranes d'enceinte aux 6 tailles (tools/SpeakerGen.java). Pas encore dans les zips ni l'instance (en attente de validation). Reste : objets à mise en page précise (téléphones, cartes, outils, imprimante, boîtier, stroboscope…) puis les autres mods.
 
 ## Reprise du journal (historique récent tiré de git)
