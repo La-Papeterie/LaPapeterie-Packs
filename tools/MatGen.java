@@ -135,7 +135,7 @@ public class MatGen {
                     double tone = 0.88 + 0.24 * fbm(u, v, 12, 3, seed + 2);
                     double f = tone * (0.86 + 0.14 * crease);
                     boolean red = nm.endsWith("red");
-                    col(cv, i, (red ? 150 : 22) * f, (red ? 16 : 22) * f, (red ? 22 : 25) * f, 1.7 * crease + pn(u, v, 200, seed) * 0.6 + pn(u, v, 70, seed + 1) * 0.5, 0.5); break;
+                    col(cv, i, (red ? 112 : 22) * f, (red ? 22 : 22) * f, (red ? 26 : 25) * f, (red ? 0.6 : 1) * (1.7 * crease + pn(u, v, 200, seed) * 0.6 + pn(u, v, 70, seed + 1) * 0.5), red ? 0.22 : 0.5); break;
                 }
                 case "cabinet": {
                     double[] w = worley(u, v, 110, seed);
@@ -153,9 +153,9 @@ public class MatGen {
                 case "gold_foil": {
                     double rid = 1 - Math.abs(2 * fbm(u, v, 6, 4, seed) - 1);
                     double rid2 = 1 - Math.abs(2 * fbm(u, v, 16, 3, seed + 6) - 1);
-                    double hh = rid * rid * 7 + rid2 * rid2 * 1.6;
+                    double hh = rid * rid * 3 + rid2 * rid2 * 0.7;
                     double f = 0.78 + 0.34 * fbm(u, v, 3, 2, seed + 1);
-                    col(cv, i, 218 * f, 172 * f, 62 * f, hh, 0.95); break;
+                    col(cv, i, 172 * f, 142 * f, 82 * f, hh, 0.5); break;
                 }
                 case "ice": {
                     double n = fbm(u, v, 4, 4, seed), frost = sstep(0.5, 0.7, fbm(u, v, 6, 3, seed + 3));

@@ -24,7 +24,7 @@ public class IphoneGen extends PilotGen {
         cv.fill(mix(back, 0, 0.4), 0);
         int dark = mix(back, 0x000000, 0.35), plateCol = mix(back, 0xFFFFFF, 0.05);
         // verre dépoli : grain fin + légère variation
-        cv.shape(rr(256, 512, 512, H, 104, yo), round(12, 26), 2, back, 0.22);
+        cv.shape(rr(256, 512, 512, H, 104, yo), round(4, 14), 2, back, 0.12);
         for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
             int i = y * N + x, gy = y + yo;
             double g = hash(x, gy) - 0.5, v = vnoise(x / 40.0, gy / 40.0) - 0.5;
@@ -73,18 +73,15 @@ public class IphoneGen extends PilotGen {
 
     // ------------------------------------------------------------ tranche (aluminium satiné, profil arrondi)
     static BufferedImage side(int idx) {
-        Canvas cv = new Canvas();
-        int f = FRAME[idx];
-        cv.fill(f, 0.5);
-        cv.shape(rrect(256, 256, 512, 512, 230), round(40, 230), 0, f, 0.9);
+        // aluminium mat foncé : aucun bord clair (les tranches sont minces, tout reflet y devient un liseré blanc)
+        int f = mix(FRAME[idx], 0x000000, 0.28);
+        BufferedImage im = new BufferedImage(N, N, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
-            int i = y * N + x;
-            double g = hash(x, y) - 0.5, s = vnoise(x / 3.0, y / 90.0) - 0.5;
-            cv.h[i] += (float) (g * 0.1);
-            double k = 1 + g * 0.02 + s * 0.06;
-            cv.r[i] *= (float) k; cv.g[i] *= (float) k; cv.b[i] *= (float) k;
+            double e = Math.min(1, Math.min(Math.min(x, N - 1 - x), Math.min(y, N - 1 - y)) / 60.0);
+            double k = 0.86 + 0.14 * e + (hash(x, y) - 0.5) * 0.04 + (vnoise(x / 3.0, y / 90.0) - 0.5) * 0.05;
+            im.setRGB(x, y, 255 << 24 | c((f >> 16 & 255) * k) << 16 | c((f >> 8 & 255) * k) << 8 | c((f & 255) * k));
         }
-        return cv.render(false);
+        return im;
     }
 
     // ------------------------------------------------------------ lentille
@@ -182,9 +179,7 @@ public class IphoneGen extends PilotGen {
         g.setPaint(new GradientPaint(W, H, new Color(255, 255, 255, 18), W - 120, H - 160, new Color(255, 255, 255, 0)));
         g.fill(new Polygon(new int[]{W, W, 140}, new int[]{H, 300, H}, 3));
         g.setClip(null);
-        g.setColor(new Color(255, 255, 255, 38)); g.setStroke(new BasicStroke(3f));
-        g.draw(new RoundRectangle2D.Double(bz - 2, bz - 2, W - 2 * bz + 4, H - 2 * bz + 4, 94, 94));
-        g.dispose();
+                g.dispose();
         return im;
     }
 
