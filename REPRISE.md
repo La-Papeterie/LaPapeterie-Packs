@@ -25,6 +25,8 @@ Textures (pack Réaliste 512x512) :
 - Ne pas remettre de `models/item/iphone_*.json` dans le pack (PackGen les copie : ils écrasent les modèles 1.0.18). Les autres packs en contiennent encore, à régénérer.
 - CD des platines (`tools/DiscGen.java`, `pilote-multimedia/cd/`) : ajouté au pack (textures/block/dj_cd.png), en attente du rendu côté mod.
 - Télécommande (`tools/RemoteGen.java`, textures/item/remote.png) : générée, pas dans le pack, à valider.
+- Économie/Casino (`tools/MoneyGen.java`) et télécommande : dans `build/`, pas dans le zip ni l'instance.
+- Les autres textures des mods dans « Réaliste 512x512 » sont encore la version automatique (moteur Qualité, identique au pack PBR) : à refaire à la main lot par lot.
 - Enceinte Bluetooth redessinée et installée (19/12), à tester.
 - Télécommande et AirPods en main : textures de béton vanilla dans le modèle.
 - Reste : microphone (atlas), boîtier, strobe_tube, bouteilles, écrans, appareils de scène, puis les autres mods (pas Electricity).

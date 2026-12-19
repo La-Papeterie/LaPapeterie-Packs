@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 19/12/2026 - Yahiito (+Claude) : lot Économie/Casino (tools/MoneyGen.java : 8 pièces, 7 billets, 8 jetons avec valeur). Copiés dans build/ avec la télécommande, pas encore zippés ni installés (en attente de « installe »). Pas testé en jeu. ComfyUI non démarré, Blockbench indisponible : rendu logiciel.
 - 19/12/2026 - Yahiito (+Claude) : télécommande 512 (tools/RemoteGen.java, pour Multimédia 1.0.20 : façade dans les 192 px de gauche). Aperçu dans pilote-multimedia/remote/, pas encore dans le pack (à valider), pas testé. Cartes : positions déjà compatibles avec 1.0.20, rien changé.
 - 19/12/2026 - Yahiito (+Claude) : enceinte Bluetooth redessinée d'après les UV du modèle 1.0.19 (tools/EnceinteGen.java + enceinte_faces.js, avec rendu logiciel de contrôle). Zip Réaliste 512x512 installé dans Minecolonie-test. Les modèles allumé/éteint sont identiques (pas de rendu « allumé » distinct). Pas testé en jeu.
 - 19/12/2026 - Yahiito (+Claude) : Réaliste 512x512 rezippé et installé dans Minecolonie-test (avec Multimédia 1.0.18) : tranche/dos/écran iPhone, dalle LED, néon, or et cuir rouge, imprimante, face du stroboscope. Retiré du pack les models/item/iphone_*.json qui écrasaient ceux du mod. Pas testé en jeu. Les autres packs (build/) surchargent encore les anciens modèles d'iPhone. CD (dj_cd.png, textures/block) ajouté au zip ensuite ; le mod ne l'utilise pas encore.
