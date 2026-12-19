@@ -24,7 +24,8 @@ Textures (pack Réaliste 512x512) :
 - Outils (`config_tool`, `sound_tool`, `outil_voirie`, `outil_adresse`, `zone_meteo`) : générés (`tools/ToolGen.java`), dans `build/` et dans le zip installé dans Minecolonie-test ; pas encore validés.
 - Corrections après test (tranche/dos/écran iPhone, dalle LED, néon, or et cuir rouge) : générées dans `pilote-multimedia/{iphone,led,mat}/` seulement, pas dans `build/` ni l'instance, à valider.
 - Télécommande (béton vanilla dans le modèle) et enceinte Bluetooth (UV jusqu'à 23 au lieu de 16) : à corriger côté mod, pas côté textures. Anneaux LED des enceintes : dessinés par le code.
-- Reste : microphone, imprimante, boîtier, stroboscope, bouteilles, écrans, appareils de scène, puis les autres mods (pas Electricity).
+- Imprimante et face du stroboscope : générées (`tools/DeviceGen.java`, `pilote-multimedia/appareils/`), à valider.
+- Reste : microphone (atlas), boîtier, strobe_tube, bouteilles, écrans, appareils de scène, puis les autres mods (pas Electricity).
 - Noms : quand le pack PBR (blocs vanilla) sera renommé « Réaliste PBR » par Yahiito, renommer « Réaliste 512x512 » en « Réaliste ».
 
 ## Pas testé

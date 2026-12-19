@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 19/12/2026 - Yahiito (+Claude) : DeviceGen (imprimante : façade, côtés, dessus, papier ; face du stroboscope). Aperçu dans pilote-multimedia/appareils/, pas dans le pack, pas testé. strobe_tube pas refait.
 - 19/12/2026 - Yahiito (+Claude) : Réaliste 512x512, travail en cours poussé. Fait : ToolGen (5 outils, dans build/ et zip de Minecolonie-test), LedGen (dalle LED, néon), IphoneGen (tranche mate sombre, bord du dos adouci, sans liseré d'écran), MatGen (or et cuir rouge assagis). Pas fini : corrections LED/iPhone/matières pas copiées dans le pack ; reste micro, imprimante, boîtier, stroboscope, bouteilles, écrans, scène. Pas testé : rendu 3D/en jeu (Blockbench indisponible). Télécommande et enceinte Bluetooth : bugs de modèle (voir REPRISE.md).
 - 19/12/2026 - Yahiito (+Claude) : pack Réaliste 512x512, lot 3 : cartes (identité, permis, abonnement, billet d'entrée, SIM) via tools/CardGen.java. Identité/permis : champs laissés vides (le nom est écrit par le mod, Multimédia 1.0.16, quand le pack est « realiste »). Abonnement sans numéro ni nom. Copiées dans build/, pas dans les zips ni l'instance. Rendu en jeu non vérifié.
 - 19/12/2026 - Yahiito (+Claude) : pack Réaliste 512x512, lot 2 : 5 iPhone (dos 512x1024 avec plaque caméra et logo de l'OS en relief, tranche alu, écran de verrouillage, lentille) via tools/IphoneGen.java. Copiés dans build/ (pas dans les zips ni l'instance). Pas testé en jeu (coins arrondis, raccord plaque/dos à vérifier).
