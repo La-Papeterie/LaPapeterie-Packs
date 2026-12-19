@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 19/12/2026 - Yahiito (+Claude) : enceinte Bluetooth redessinée d'après les UV du modèle 1.0.19 (tools/EnceinteGen.java + enceinte_faces.js, avec rendu logiciel de contrôle). Zip Réaliste 512x512 installé dans Minecolonie-test. Les modèles allumé/éteint sont identiques (pas de rendu « allumé » distinct). Pas testé en jeu.
 - 19/12/2026 - Yahiito (+Claude) : Réaliste 512x512 rezippé et installé dans Minecolonie-test (avec Multimédia 1.0.18) : tranche/dos/écran iPhone, dalle LED, néon, or et cuir rouge, imprimante, face du stroboscope. Retiré du pack les models/item/iphone_*.json qui écrasaient ceux du mod. Pas testé en jeu. Les autres packs (build/) surchargent encore les anciens modèles d'iPhone. CD (dj_cd.png, textures/block) ajouté au zip ensuite ; le mod ne l'utilise pas encore.
 - 19/12/2026 - Yahiito (+Claude) : DiscGen (dj_cd.png des platines DJ, 32 à 512 + réaliste, dans pilote-multimedia/cd/). Pas dans les packs ni l'instance, pas testé ; le rendu côté mod est à faire par Multimédia.
 - 19/12/2026 - Yahiito (+Claude) : DeviceGen (imprimante : façade, côtés, dessus, papier ; face du stroboscope). Aperçu dans pilote-multimedia/appareils/, pas dans le pack, pas testé. strobe_tube pas refait.
