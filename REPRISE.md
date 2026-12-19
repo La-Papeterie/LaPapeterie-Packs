@@ -21,10 +21,10 @@ Mod Multimedia (modèles et code) :
 8. Points de permis : retirés seulement quand l'amende est payée ou prélevée (y compris après contestation) ; rien si annulée ; jamais si la plaque ne correspond à personne. Code : `com/minephone/server/ServerPermit.java`.
 
 Textures (pack Réaliste 512x512) :
-- Outils (`config_tool`, `sound_tool`, `outil_voirie`, `outil_adresse`, `zone_meteo`) : générés (`tools/ToolGen.java`), dans `build/` et dans le zip installé dans Minecolonie-test ; pas encore validés.
-- Corrections après test (tranche/dos/écran iPhone, dalle LED, néon, or et cuir rouge) : générées dans `pilote-multimedia/{iphone,led,mat}/` seulement, pas dans `build/` ni l'instance, à valider.
-- Télécommande (béton vanilla dans le modèle) et enceinte Bluetooth (UV jusqu'à 23 au lieu de 16) : à corriger côté mod, pas côté textures. Anneaux LED des enceintes : dessinés par le code.
-- Imprimante et face du stroboscope : générées (`tools/DeviceGen.java`, `pilote-multimedia/appareils/`), à valider.
+- Installé dans Minecolonie-test (19/12, à tester) : lot 1, iPhone, cartes, outils, dalle LED, néon, or et cuir rouge, imprimante, face du stroboscope.
+- Ne pas remettre de `models/item/iphone_*.json` dans le pack (PackGen les copie : ils écrasent les modèles 1.0.18). Les autres packs en contiennent encore, à régénérer.
+- CD des platines (`tools/DiscGen.java`, `pilote-multimedia/cd/`) : pas dans le pack, en attente du rendu côté mod.
+- Télécommande et AirPods en main : textures de béton vanilla dans le modèle.
 - Reste : microphone (atlas), boîtier, strobe_tube, bouteilles, écrans, appareils de scène, puis les autres mods (pas Electricity).
 - Noms : quand le pack PBR (blocs vanilla) sera renommé « Réaliste PBR » par Yahiito, renommer « Réaliste 512x512 » en « Réaliste ».
 
