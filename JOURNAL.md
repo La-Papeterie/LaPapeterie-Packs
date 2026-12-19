@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 19/12/2026 - Yahiito (+Claude) : pièces et billets redessinés d'après les vrais euros (bords, carte d'Europe, globe, fenêtres/portails, holo ; 1 € = centre argent, 2 € = centre or). Redessinés à la main dans tools/MoneyGen.java, aucune image officielle utilisée. Dans build/ seulement, pas installé ni testé.
 - 19/12/2026 - Yahiito (+Claude) : lot Économie/Casino (tools/MoneyGen.java : 8 pièces, 7 billets, 8 jetons avec valeur). Copiés dans build/ avec la télécommande, pas encore zippés ni installés (en attente de « installe »). Pas testé en jeu. ComfyUI non démarré, Blockbench indisponible : rendu logiciel.
 - 19/12/2026 - Yahiito (+Claude) : télécommande 512 (tools/RemoteGen.java, pour Multimédia 1.0.20 : façade dans les 192 px de gauche). Aperçu dans pilote-multimedia/remote/, pas encore dans le pack (à valider), pas testé. Cartes : positions déjà compatibles avec 1.0.20, rien changé.
 - 19/12/2026 - Yahiito (+Claude) : enceinte Bluetooth redessinée d'après les UV du modèle 1.0.19 (tools/EnceinteGen.java + enceinte_faces.js, avec rendu logiciel de contrôle). Zip Réaliste 512x512 installé dans Minecolonie-test. Les modèles allumé/éteint sont identiques (pas de rendu « allumé » distinct). Pas testé en jeu.
