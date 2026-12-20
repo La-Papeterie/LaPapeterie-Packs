@@ -11,7 +11,7 @@ import java.util.stream.IntStream;
  * FlenixRoads en 512x512, redessiné de zéro : seule la mise en page vient des 64x64 d'origine.
  * Sols : granulats individuels (Voronoï sur tore, donc sans couture ; les variantes __rv partagent leurs bords).
  * Marquages et fissures : contours vectorisés puis remplis à bords francs. Pavés : joints et chanfreins nets.
- * Usage : java RoadGen <block d'origine> <block du pack (liste des noms)> <sortie>
+ * Usage : java RoadGen <block d'origine> <block du pack (noms)> <sortie> <matières ComfyUI> [regex]
  */
 public class RoadGen {
     static final int N = 512;
@@ -26,50 +26,94 @@ public class RoadGen {
     static double lum(int p) { return (p >> 16 & 255) * 0.3 + (p >> 8 & 255) * 0.6 + (p & 255) * 0.1; }
     static int argb(double a, double r, double g, double b) { return clamp(a) << 24 | clamp(r) << 16 | clamp(g) << 8 | clamp(b); }
 
-    /** Champ de granulats : pour chaque pixel, valeur de la pierre (0..1), proximité du bord (0 = dans le liant) et facette. */
-    static final class Stones {
-        final float[] tone = new float[N * N], edge = new float[N * N], facet = new float[N * N];
-        Stones(int cells, int seed, int variant) {
-            double cs = N / (double) cells;
-            double[][] sx = new double[cells][cells], sy = new double[cells][cells], tn = new double[cells][cells];
-            for (int j = 0; j < cells; j++) for (int i = 0; i < cells; i++) {
-                boolean border = i < 3 || j < 3 || i >= cells - 3 || j >= cells - 3;          // bord commun à toutes les variantes
-                int s = border ? seed : seed + 7919 * variant;
-                sx[j][i] = (i + 0.08 + 0.84 * rnd(i, j, s)) * cs;
-                sy[j][i] = (j + 0.08 + 0.84 * rnd(i, j, s + 1)) * cs;
-                tn[j][i] = rnd(i, j, s + 2);
+    /** Matière photographique générée (ComfyUI), aplanie, raccordable, réduite à 512 ; v = luminance / moyenne. */
+    static final class Mat {
+        static final int W = 736, O = 128;
+        final float[] v = new float[N * N];
+        Mat(File f, int margin, int ox, int oy, boolean turn) throws Exception {
+            BufferedImage s = ImageIO.read(f);
+            int n = W + O, max = s.getWidth() - margin - n;
+            double[] a = new double[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+                int u = Math.min(margin + ox, max) + x, w = Math.min(margin + oy, max) + y;
+                a[y * n + x] = lum(turn ? s.getRGB(w, u) : s.getRGB(u, w));
             }
-            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
-                int ci = (int) (x / cs), cj = (int) (y / cs);
-                double d1 = 1e9, d2 = 1e9, t = 0, bx = 0, by = 0;
-                for (int dj = -2; dj <= 2; dj++) for (int di = -2; di <= 2; di++) {
-                    int i = Math.floorMod(ci + di, cells), j = Math.floorMod(cj + dj, cells);
-                    double px = sx[j][i] + (ci + di - i) * cs, py = sy[j][i] + (cj + dj - j) * cs;
-                    double d = Math.hypot(x + .5 - px, y + .5 - py);
-                    if (d < d1) { d2 = d1; d1 = d; t = tn[j][i]; bx = x + .5 - px; by = y + .5 - py; } else if (d < d2) d2 = d;
+            double[] low = box(a, n, 40);                                        // aplanit éclairage et trame
+            double mean = 0; for (double d : a) mean += d; mean /= a.length;
+            for (int i = 0; i < a.length; i++) a[i] = (a[i] - low[i]) / mean + 1;
+            double[] h = quilt(a, n, n), t = quilt(transpose(h, W, n), n, W);     // coutures de moindre coût
+            double[] q = transpose(t, W, W);
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {           // réduction 736 -> 512 par surface
+                double k = W / (double) N, sum = 0, area = 0;
+                for (int j = (int) (y * k); j < (y + 1) * k; j++) for (int i = (int) (x * k); i < (x + 1) * k; i++) {
+                    double c = (Math.min(i + 1, (x + 1) * k) - Math.max(i, x * k)) * (Math.min(j + 1, (y + 1) * k) - Math.max(j, y * k));
+                    sum += q[Math.min(W - 1, j) * W + Math.min(W - 1, i)] * c; area += c;
                 }
-                int k = y * N + x;
-                tone[k] = (float) t;
-                edge[k] = (float) Math.min(1, (d2 - d1) / 1.8);
-                facet[k] = (float) Math.max(-1, Math.min(1, -(bx + by) / cs));
+                v[y * N + x] = (float) (sum / area);
             }
+        }
+        static double[] box(double[] a, int n, int r) {
+            double[] t = new double[n * n], o = new double[n * n];
+            for (int y = 0; y < n; y++) { double s = 0; for (int k = -r; k <= r; k++) s += a[y * n + Math.max(0, k)];
+                for (int x = 0; x < n; x++) { t[y * n + x] = s / (2 * r + 1); s += a[y * n + Math.min(n - 1, x + r + 1)] - a[y * n + Math.max(0, x - r)]; } }
+            for (int x = 0; x < n; x++) { double s = 0; for (int k = -r; k <= r; k++) s += t[Math.max(0, k) * n + x];
+                for (int y = 0; y < n; y++) { o[y * n + x] = s / (2 * r + 1); s += t[Math.min(n - 1, y + r + 1) * n + x] - t[Math.max(0, y - r) * n + x]; } }
+            return o;
+        }
+        /** a : largeur w = W + O, hauteur h. Rend une image de largeur W qui boucle horizontalement. */
+        static double[] quilt(double[] a, int w, int h) {
+            double[][] cost = new double[h][O];
+            for (int y = 0; y < h; y++) for (int x = 0; x < O; x++) {
+                double d = a[y * w + x] - a[y * w + x + W];
+                cost[y][x] = d * d + (y == 0 ? 0 : Math.min(cost[y - 1][x], Math.min(cost[y - 1][Math.max(0, x - 1)], cost[y - 1][Math.min(O - 1, x + 1)])));
+            }
+            int[] at = new int[h];
+            for (int y = h - 1; y >= 0; y--) {
+                int best = y == h - 1 ? 0 : at[y + 1];
+                int lo = y == h - 1 ? 0 : Math.max(0, at[y + 1] - 1), hi = y == h - 1 ? O - 1 : Math.min(O - 1, at[y + 1] + 1);
+                for (int x = lo; x <= hi; x++) if (cost[y][x] < cost[y][best]) best = x;
+                at[y] = best;
+            }
+            double[] o = new double[W * h];
+            for (int y = 0; y < h; y++) for (int x = 0; x < W; x++) {
+                double m = x >= O ? 1 : Math.max(0, Math.min(1, (x - at[y]) / 3.0 + 0.5));
+                o[y * W + x] = m >= 1 ? a[y * w + x] : a[y * w + x] * m + a[y * w + x + W] * (1 - m);
+            }
+            return o;
+        }
+        static double[] transpose(double[] a, int w, int h) {
+            double[] o = new double[w * h];
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) o[x * h + y] = a[y * w + x];
+            return o;
         }
     }
 
-    /** Sol sans joints. contrast : écart entre pierres, binder : assombrissement du liant, chips : éclats clairs. */
-    static void surface(int[] out, int base, Stones s, int seed, double contrast, double binder, double chips) {
-        int r = base >> 16 & 255, g = base >> 8 & 255, b = base & 255;
-        double add = Math.max(0, 40 - lum(base)) * 0.35;                                  // l'asphalte noir garde son grain visible
-        for (int k = 0; k < N * N; k++) {
-            double t = s.tone[k], m = 1 + (t - 0.5) * 2 * contrast + s.facet[k] * contrast * 0.55;
-            double lift = (t - 0.5) * 2 * contrast * 60 * (add / 14);
-            if (t > 1 - chips) { m += 0.28; lift += 14; }
-            if (t < chips) m -= 0.22;
-            m *= 1 - binder * (1 - s.edge[k]);
-            m *= 1 + (rnd(k % N, k / N, seed) - 0.5) * 0.09;
-            out[k] = argb(255, r * m + lift + add * s.edge[k], g * m + lift + add * s.edge[k], b * m + lift + add * s.edge[k]);
+    static final Map<String, Mat[]> MATS = new HashMap<>();
+    static File matDir;
+    /** La matière et, pour les variantes, un autre cadrage inséré à l'intérieur (les bords restent communs). */
+    static float[] mat(String name, int variant) {
+        Mat[] m;
+        synchronized (MATS) {
+            m = MATS.computeIfAbsent(name, k -> {
+                try {
+                    File f = new File(matDir, k + ".png");
+                    int mg = k.equals("peinture") || k.equals("brique") ? 80 : 8;
+                    return new Mat[]{new Mat(f, mg, 0, 0, false), new Mat(f, mg, 80, 40, true)};
+                } catch (Exception e) { throw new RuntimeException(e); }
+            });
         }
+        if (variant == 0) return m[0].v;
+        float[] o = new float[N * N];
+        int sx = variant * 173 % N, sy = variant * 311 % N;
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+            double d = Math.min(Math.min(x, N - 1 - x), Math.min(y, N - 1 - y)) + wave(x, y, variant) * 40;
+            double k = Math.max(0, Math.min(1, (d - 56) / 10));
+            o[y * N + x] = (float) (m[0].v[y * N + x] * (1 - k) + m[1].v[Math.floorMod(y + sy, N) * N + Math.floorMod(x + sx, N)] * k);
+        }
+        return o;
     }
+
+    static int tint(int col, double v) { return argb(255, (col >> 16 & 255) * v, (col >> 8 & 255) * v, (col & 255) * v); }
 
     static int average(BufferedImage s) {
         long r = 0, g = 0, b = 0, n = 0;
@@ -99,41 +143,18 @@ public class RoadGen {
 
     // ------------------------------------------------------------ sols
     static BufferedImage ground(String base, BufferedImage src, int seed, int variant) {
-        int[] o = new int[N * N];
         int avg = average(src);
         double th = base.startsWith("roadblock") ? -1 : threshold(src);
-        if (th >= 0) return pavers(src, th, seed, variant);
-        if (base.contains("concrete") || base.startsWith("sidewalk") || base.equals("streetblocks14") || base.contains("pale")) {
-            surface(o, avg, new Stones(150, seed, variant), seed, 0.055, 0.04, 0.012);
-            pores(o, seed + variant, 650, 0.62);
-        } else if (base.contains("muddy")) {
-            surface(o, avg, new Stones(96, seed, variant), seed, 0.09, 0.14, 0.02);
-            if (base.contains("dried")) cracksNet(o, seed, variant);
-            else puddles(o, src, avg);
-            pores(o, seed + variant, 260, 0.55);
-        } else if (base.contains("white") || base.contains("yellow") || base.contains("blue") || base.contains("green") || base.contains("red")) {
-            surface(o, avg, new Stones(78, seed, variant), seed, 0.085, 0.16, 0.015);     // revêtement coloré
-        } else if (base.contains("fine")) {
-            surface(o, avg, new Stones(96, seed, variant), seed, 0.20, 0.28, 0.035);
-        } else if (base.contains("light")) {
-            surface(o, avg, new Stones(52, seed, variant), seed, 0.24, 0.30, 0.06);
-        } else {
-            surface(o, avg, new Stones(60, seed, variant), seed, 0.24, 0.32, 0.045);
-        }
+        if (th >= 0) return pavers(base, src, th, seed, variant);
+        String m = base.contains("dried") ? "terre" : base.contains("muddy") ? "terre"
+                : base.contains("concrete") || base.contains("pale") ? "beton"
+                : base.startsWith("sidewalk") || base.equals("streetblocks14") ? "granit" : "asphalte";
+        double gain = m.equals("asphalte") ? (lum(avg) > 150 ? 0.35 : base.contains("light") ? 1.0 : 0.75) : m.equals("terre") ? 1.0 : 0.8;
+        float[] v = mat(m, variant);
+        int[] o = new int[N * N];
+        for (int k = 0; k < N * N; k++) o[k] = tint(avg, 1 + (v[k] - 1) * gain);
+        if (base.contains("muddy") && !base.contains("dried")) puddles(o, src, avg);
         return image(o);
-    }
-
-    static void pores(int[] o, int seed, int count, double dark) {
-        for (int n = 0; n < count; n++) {
-            int cx = (int) (rnd(n, 1, seed) * N), cy = (int) (rnd(n, 2, seed) * N);
-            int rad = rnd(n, 3, seed) < 0.9 ? 1 : 3;
-            for (int dy = -rad; dy <= rad; dy++) for (int dx = -rad; dx <= rad; dx++) {
-                if (dx * dx + dy * dy > rad * rad) continue;
-                int k = Math.floorMod(cy + dy, N) * N + Math.floorMod(cx + dx, N), p = o[k];
-                double m = dy > 0 && rad > 1 ? 1.12 : dark;
-                o[k] = argb(255, (p >> 16 & 255) * m, (p >> 8 & 255) * m, (p & 255) * m);
-            }
-        }
     }
 
     static void puddles(int[] o, BufferedImage src, int avg) {
@@ -145,20 +166,7 @@ public class RoadGen {
         }
     }
 
-    /** Craquelures de boue sèche : frontières de grandes cellules, un pixel clair sur la lèvre. */
-    static void cracksNet(int[] o, int seed, int variant) {
-        Stones big = new Stones(7, seed + 31, variant), small = new Stones(22, seed + 57, variant);
-        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
-            int k = y * N + x, p = o[k];
-            int kx = Math.floorMod(x + (int) ((rnd(x / 6, y / 6, seed) - 0.5) * 6), N), ky = Math.floorMod(y + (int) ((rnd(x / 6, y / 6, seed + 3) - 0.5) * 6), N);
-            double e = big.edge[ky * N + kx], e2 = small.edge[ky * N + kx];
-            double m = e < 0.85 ? 0.42 : e2 < 0.5 && big.tone[k] > 0.45 ? 0.68 : 1;
-            if (m == 1 && big.edge[Math.floorMod(ky - 3, N) * N + Math.floorMod(kx - 3, N)] < 0.85) m = 1.18;
-            o[k] = argb(255, (p >> 16 & 255) * m, (p >> 8 & 255) * m, (p & 255) * m);
-        }
-    }
-
-    static BufferedImage pavers(BufferedImage s, double th, int seed, int variant) {
+    static BufferedImage pavers(String base, BufferedImage s, double th, int seed, int variant) {
         int w = s.getWidth(), f = N / w;
         boolean[] raw = mask(s, p -> lum(p) >= th), brick = new boolean[w * w];
         for (int y = 0; y < w; y++) for (int x = 0; x < w; x++) {                 // vote 3x3 : bords droits, sans dents
@@ -187,20 +195,20 @@ public class RoadGen {
                 }
             }
         }
-        Stones grain = new Stones(120, seed, variant), sand = new Stones(170, seed + 5, variant);
+        boolean clay = pr > pb * 1.25;
+        float[] stone = mat(clay ? "brique" : "granit", 0), sand = mat("sable", 0);
         int[] o = new int[N * N];
         for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
             int k = y * N + x, l = label[(y / f) * w + x / f];
             double r, g, b, m;
             if (l == 0) {                                                    // joint : sable
                 r = jr / (double) jn; g = jg / (double) jn; b = jb / (double) jn;
-                m = 0.86 + (sand.tone[k] - 0.5) * 0.65 - 0.12 * (1 - sand.edge[k]);
+                m = 1 + (sand[k] - 1) * 0.75;
                 if (lab(label, w, f, x - 7, y - 7) != 0) m *= 0.62;          // ombre portée franche
             } else {
                 r = pr / (double) pn; g = pg / (double) pn; b = pb / (double) pn;
-                m = 1 + (rnd(l, seed, 9) - 0.5) * 0.22 + (grain.tone[k] - 0.5) * 0.20 + grain.facet[k] * 0.05 - 0.10 * (1 - grain.edge[k]);
-                if (grain.tone[k] > 0.975) m += 0.22;
-                if (grain.tone[k] < 0.02) m -= 0.28;
+                int kk = Math.floorMod(y + l * 197 + variant * 61, N) * N + Math.floorMod(x + l * 131 + variant * 89, N);   // un morceau par pavé
+                m = 1 + (rnd(l, seed, 9) - 0.5) * 0.22 + (stone[kk] - 1) * (clay ? 0.9 : 0.75);
                 int t = 0, u = 0;
                 for (int d = 1; d <= 8 && t == 0; d++) if (lab(label, w, f, x - d, y) == 0 || lab(label, w, f, x, y - d) == 0) t = d;
                 for (int d = 1; d <= 8 && u == 0; d++) if (lab(label, w, f, x + d, y) == 0 || lab(label, w, f, x, y + d) == 0) u = d;
@@ -343,20 +351,21 @@ public class RoadGen {
         return m;
     }
 
-    /** Peinture routière : aplat franc, granulats visibles dessous, quelques éclats nets. */
-    static BufferedImage paint(BufferedImage src, Stones st, int seed) {
+    /** Peinture routière : contours francs, matière de peinture épaisse, usure là où les granulats affleurent. */
+    static BufferedImage paint(BufferedImage src, int seed) {
         BufferedImage m = raster(vector(mask(src, p -> p >>> 24 > 127), src.getWidth()));
         int col = average(src);
-        double boost = lum(col) > 180 ? 1.01 : 1.04;
+        float[] v = mat("peinture", 0), road = mat("asphalte", 0);
         int[] o = new int[N * N];
         for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
             int k = y * N + x, a = m.getRGB(x, y) >>> 24;
             if (a == 0) continue;
-            double v = boost * (1 + (st.tone[k] - 0.5) * 0.13 + st.facet[k] * 0.045 - 0.14 * (1 - st.edge[k])) + (rnd(x, y, seed) - 0.5) * 0.04;
+            double t = 1 + (v[k] - 1) * 1.3 + (road[k] - 1) * 0.10;
             boolean rim = x > 2 && y > 2 && x < N - 3 && y < N - 3 && (m.getRGB(x - 3, y) >>> 24 < 128 || m.getRGB(x + 3, y) >>> 24 < 128 || m.getRGB(x, y - 3) >>> 24 < 128 || m.getRGB(x, y + 3) >>> 24 < 128);
-            if (rim) v *= 0.86;
-            if (st.tone[k] < 0.007 && st.edge[k] > 0.3) a = 0;                        // éclat : on voit la route
-            o[k] = argb(a, (col >> 16 & 255) * v, (col >> 8 & 255) * v, (col & 255) * v);
+            if (rim) t *= 0.86;
+            double wear = road[k] - 1.0 + (wave(x / 6, y / 6, seed) * 0.8);
+            if (wear > 0.76) a = a * 3 / 5;                                          // granulats qui affleurent
+            o[k] = argb(a, (col >> 16 & 255) * t, (col >> 8 & 255) * t, (col & 255) * t);
         }
         return image(o);
     }
@@ -384,7 +393,7 @@ public class RoadGen {
     }
 
     /** Bordure : béton et rainure à bords droits, arêtes marquées. */
-    static BufferedImage kerb(BufferedImage src, Stones st, int seed) {
+    static BufferedImage kerb(BufferedImage src, int seed) {
         int w = src.getWidth(), f = N / w;
         double th = threshold(src);
         boolean[] solid = mask(src, p -> p >>> 24 > 127), light = mask(src, p -> p >>> 24 > 127 && (th < 0 || lum(p) >= th));
@@ -400,12 +409,11 @@ public class RoadGen {
             if (!solid[i]) continue;
             double v;
             if (light[i]) {
-                v = top * (1 + (st.tone[k] - 0.5) * 0.17 + st.facet[k] * 0.05 - 0.08 * (1 - st.edge[k]));
-                if (st.tone[k] < 0.02) v *= 0.70;
+                v = top * (1 + (mat("granit", 0)[k] - 1) * 0.75);
                 if (!at(light, w, f, x - 5, y) || !at(light, w, f, x, y - 5)) v *= 1.22;
                 else if (!at(light, w, f, x + 5, y) || !at(light, w, f, x, y + 5)) v *= 0.72;
             } else {
-                v = groove * (1 + (st.tone[k] - 0.5) * 0.5);
+                v = groove * (1 + (mat("sable", 0)[k] - 1) * 0.6);
                 if (at(light, w, f, x - 8, y - 8)) v *= 0.6;
             }
             o[k] = argb(255, v, v, v * 1.005);
@@ -421,9 +429,11 @@ public class RoadGen {
         File in = new File(a[0]), out = new File(a[2]);
         out.mkdirs();
         String[] names = new File(a[1]).list((d, n) -> n.endsWith(".png"));
-        Stones paintStones = new Stones(72, 11, 0), kerbStones = new Stones(130, 23, 0);
-        IntStream.range(0, names.length).parallel().forEach(i -> {
-            String name = names[i], base = name.replace(".png", "").replaceAll("__rv\\d+$", "");
+        matDir = new File(a[3]);
+        if (a.length > 4) names = Arrays.stream(names).filter(n -> n.matches(a[4])).toArray(String[]::new);
+        String[] list = names;
+        IntStream.range(0, list.length).parallel().forEach(i -> {
+            String name = list[i], base = name.replace(".png", "").replaceAll("__rv\\d+$", "");
             int variant = name.contains("__rv") ? Integer.parseInt(name.replaceAll(".*__rv(\\d+)\\.png", "$1")) : 0;
             try {
                 File f = new File(in, base + ".png");
@@ -432,12 +442,12 @@ public class RoadGen {
                 int seed = base.hashCode() & 0xFFFF;
                 if (base.equals("blank")) o = new BufferedImage(N, N, BufferedImage.TYPE_INT_ARGB);
                 else if (base.startsWith("crack")) o = crack(s, seed);
-                else if (base.startsWith("kerboverlay")) o = kerb(s, kerbStones, seed);
-                else if (base.matches("(lineblock|doublelineblock|iconblock|iconletters).*")) o = paint(s, paintStones, seed);
+                else if (base.startsWith("kerboverlay")) o = kerb(s, seed);
+                else if (base.matches("(lineblock|doublelineblock|iconblock|iconletters).*")) o = paint(s, seed);
                 else o = ground(base, s, seed, variant);
                 ImageIO.write(o, "png", new File(out, name));
             } catch (Exception e) { throw new RuntimeException(name, e); }
         });
-        System.out.println(names.length + " textures");
+        System.out.println(list.length + " textures");
     }
 }
