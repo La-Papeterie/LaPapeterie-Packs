@@ -34,10 +34,10 @@ for style in ("", "_industrial", "_light", "_lounge", "_marble", "_marble_black"
         m, bois = bloc("bar_counter%s%s" % (style, forme), 0)
         chrome = m.mat(len(m.m["elements"]) - 1 if not forme else 2 if forme == "_outer" else 3)
         x1 = 13.5 if forme == "_outer" else 14 if forme == "_inner" else 16
-        d = -2 if forme == "_inner" else 0                                       # façade avancée en z=0
-        m.add(chrome, [0, 3, 0.4 + d], [x1, 3.7, 1.1 + d])
-        for x in (1.5, 7.5, min(x1 - 1.5, 13.5)):
-            m.add(chrome, [x, 3.1, 1.1 + d], [x + 0.6, 3.6, 2 + d], skip="south")
+        if forme == "_inner":                                                    # angle rentrant : modèle du mod
+            m.save(M + "bar_counter%s%s" % (style, forme))
+            continue
+        d = 0
         for y in (5.5, 12.6):
             m.add(bois, [0, y, 1.6 + d], [x1, y + 0.6, 2 + d], skip="south")
         for x in (0.2, 5.4, 10.6):
@@ -59,9 +59,6 @@ for x in (1.2, 10.2):                                                          #
 for i in range(3):
     for j in range(3):
         m.add(metal, [7 + i * 0.9, 14.5, 4 + j * 1.6], [7.5 + i * 0.9, 15.1, 4.5 + j * 1.6], skip="down")
-for x in (0, 15.4):
-    m.add(metal, [x, 0, 0.5], [x + 0.6, 12, 1], skip="south")
-m.add(metal, [0.6, 8, 0.6], [15.4, 8.6, 1], skip="south")
 m.save(M + "dj_booth")
 
 m, corps = bloc("imprimante"); papier = m.mat(1)
@@ -75,9 +72,6 @@ m.save(M + "imprimante")
 
 m, corps = bloc("ticket_machine"); metal = m.mat(1)
 m.add(metal, [1.6, 15.6, 1], [14.4, 16.8, 14.4])                                # casquette
-for x in (1.6, 13.8):
-    m.add(metal, [x, 1, 1.4], [x + 0.6, 15.6, 2], skip="south")
-m.add(metal, [3, 3, 1.2], [13, 3.6, 2], skip="south")                           # réceptacle
 fentes(m, metal, 14, 4, 12, 3, 4)
 m.save(M + "ticket_machine")
 
@@ -122,8 +116,6 @@ for n in ("co2_jet", "pyro_fountain"):                                          
 
 m, corps = bloc("laser"); metal = m.mat(3)
 pieds(m, metal, 3.3, 12.7, 3.3, 12.7, 0.3)
-m.add(metal, [5, 1, 1.4], [11, 1.5, 3], skip="south")
-m.add(metal, [5, 4.5, 1.4], [11, 5, 3], skip="south")
 fentes(m, metal, 13, 4.5, 11.5, 1, 4, 1.1)
 m.save(M + "laser")
 
@@ -135,9 +127,6 @@ vis(m, metal, 3.2, 12.8, 3.2, 12.8, 2)
 m.save(M + "stage_light")
 
 m, fume = bloc("smoke_machine"); metal = m.mat(2)
-m.add(metal, [5.8, 1.8, 0], [10.2, 6.2, 0.5])
-for x in (1.2, 14):
-    m.add(metal, [x, 4, 4], [x + 0.8, 5, 12])
 fentes(m, metal, 14, 4, 12, 2, 4, 1.1)
 m.save(M + "smoke_machine")
 
@@ -157,18 +146,13 @@ for x in (5.8, 9.4):
 m.save(M + "sink")
 
 m, porc = bloc("toilet"); chrome = m.mat(4)
-for x in (5, 10):
-    m.add(porc, [x, 5, 0.6], [x + 1, 6.5, 1.5])
-m.add(porc, [2.8, 16, 11.8], [13.2, 16.8, 16])                                   # couvercle du réservoir
+m.add(porc, [2.8, 15, 11.8], [13.2, 15.8, 16])                                   # couvercle du réservoir
 m.add(chrome, [12.2, 13, 11.4], [13.2, 13.6, 12])
-for x in (4.4, 10.8):
-    m.add(chrome, [x, 0, 7], [x + 0.8, 0.5, 8])
 m.save(M + "toilet")
 
 m, sfront = bloc("speaker"); metal = m.mat(1)
 for y in (2, 14.8):
     for x in (1.7, 13.3):
-        m.add(metal, [x, y - 0.2 if y > 5 else y, 1.5], [x + 1, y + 1, 2.5])      # coins
         m.add(metal, [x, y - 0.2 if y > 5 else y, 13.5], [x + 1, y + 1, 14.5])
 for x in (1.6, 14):
     m.add(metal, [x, 7, 6], [x + 0.4, 10, 10])
@@ -304,9 +288,6 @@ for n in ("vip_sofa_arm_left", "vip_sofa_arm_right", "vip_sofa_back_left", "vip_
     mat = e["faces"].get("up", next(iter(e["faces"].values())))["texture"][1:], [2, 2, 14, 6]
     if y1 <= 16:
         m.add(mat, [x0 + 0.3, y1, z0 + 0.3], [x1 - 0.3, min(y1 + 0.6, 16.6), z1 - 0.3])
-    for i in range(1, 3):
-        y = y0 + (y1 - y0) * i / 3
-        m.add(mat, [x0 + 0.4, y, z0 - 0.25], [x1 - 0.4, y + 0.4, z0], skip="south")
     fini(m, n)
 
 m, mat = bloc("champagne_tower")
@@ -324,11 +305,6 @@ x0, y0, z0, x1, y1, z1 = box_de(m, 0)
 for y in (y0, y1 - 0.8):
     m.add(mat, [x0 - 0.4, y, z0 - 0.4], [x1 + 0.4, y + 0.8, z1 + 0.4])
 fini(m, "vent_duct")
-
-m, mat = bloc("wine_rack")
-for y in (0, 5.2, 10.4, 15.4):
-    m.add(mat, [0, y, 8.6], [16, y + 0.6, 9], skip="south")
-fini(m, "wine_rack")
 
 m, mat = bloc("disco_ball")
 x0, y0, z0, x1, y1, z1 = box_de(m, 0)

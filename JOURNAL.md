@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : correctif « barres qui flottent » (vu en jeu devant les distributeurs) : reliefs plaqués devant les façades retirés (Économie, MTR, Multimédia, MalisisDoors, borne préfecture ; distributeur et frigo reviennent au modèle du mod). Anciens fichiers à SUPPRIMER aussi de l'instance avant réinstallation (distributeur, frigo, frigo_ouvert, wine_rack, pompe_a_essence, radar_fixe). Meubles PersoManager modélisés (textures en cours). Pas retesté en jeu.
 - 20/12/2026 - Yahiito (+Claude) : sonnette MalisisDoors refaite (platine inox ComfyUI, bouton laiton, porte-nom, vis ; tools/SonnetteGen.java). Dans build/ seulement, pas testé en jeu.
 - 20/12/2026 - Yahiito (+Claude) : complément modèles 3D (reste Multimédia, garde-corps MTR, faces cachées non dessinées, reliefs latéraux dans le bloc). Portes MalisisDoors (OBJ, déjà détaillées), écrans, panneaux plats, verres et blocs dessinés par le code : inchangés. Pas testé en jeu.
 - 20/12/2026 - Yahiito (+Claude) : modèles 3D Multimédia (comptoirs, machines, sanitaires, sièges, TV au dos...). Écrans, panneaux plats et verres inchangés. Dans build/ seulement, pas testé en jeu.

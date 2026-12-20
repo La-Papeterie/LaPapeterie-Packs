@@ -20,14 +20,6 @@ def feet(m, mat, x0, x1, z0, z1, h=0.4):
 m = Model.extend(E + "borne_dab", True)
 sombre, clair = m.mat("bandeau", "west"), m.mat("caisson", "west")
 m.add(sombre, [1.5, 0, 2.5], [14.5, 1, 13.5])
-for x in (1.2, 14):
-    m.add(clair, [x, 15.5, 1], [x + 0.8, 30, 3])
-    m.add(sombre, [x, 30, 1], [x + 0.8, 32, 3])
-m.add(sombre, [2, 30.6, 0.8], [14, 31.6, 2])
-m.add(sombre, [2, 29.8, 2.6], [14, 30.2, 3], skip="south")
-m.add(sombre, [2, 22.1, 2.4], [14, 22.6, 3], skip="south")
-for a, b in (([3, 16.5, 2.5], [8, 17.2, 3]), ([10, 17, 2.5], [13, 18.4, 3]), ([4, 19.6, 2.5], [12, 20.2, 3])):
-    m.add(sombre, a, b, skip="south")
 m.add(clair, [3, 3, 2.7], [13, 12, 3], skip="south")                              # porte du coffre
 m.add(sombre, [11.5, 7, 2.3], [12.2, 9, 2.7], skip="south")
 m.save(E + "borne_dab")
@@ -41,18 +33,11 @@ for n in ("caisse", "caisse_tpe"):
     m.add(sombre, [6.5, 4, 10.2], [9.5, 4.8, 11.8], skip="down")
     m.add(sombre, [3, 12, 9.8], [13, 12.5, 12.2])
     m.add(papier, [10.6, 7.5, 5.8], [12.4, 8.6, 6.1])
-    z = (1.6, 2) if n == "caisse" else (14, 14.4)
-    m.add(sombre, [3, 3, z[0]], [13, 3.5, z[1]])
     m.save(E + n)
 
 # caisse automatique : cadre d'écran, douchette, sacs, terminal
 m = Model.extend(E + "caisse_auto", True)
 noir, alu = m.mat("dos_ecran", "south"), m.mat("socle", "up")
-for x in (0.6, 14.9):
-    m.add(noir, [x, 22.5, 5.6], [x + 0.5, 31, 6])
-m.add(noir, [0.6, 31, 5.6], [15.4, 31.5, 6], skip="")
-m.add(noir, [0.6, 22.2, 5.6], [15.4, 22.6, 6])
-m.add(noir, [6.5, 10, 6.4], [9.5, 11, 6.9], skip="south")
 keys(m, alu, 6.4, 19.5, 3.7, 3, 1)
 for x in (12.5, 15):
     m.add(alu, [x, 12, 2], [x + 0.4, 14.5, 9])
@@ -61,18 +46,7 @@ for x, z in ((0.8, 1.3), (14.4, 1.3), (0.8, 11.9), (14.4, 11.9)):
     m.add(noir, [x, 0.5, z], [x + 0.8, 0.9, z + 0.8], skip="down")
 m.save(E + "caisse_auto")
 
-# distributeur (bloc opaque : le cube reste plein)
-t = load(E + "distributeur")["textures"]
-m = Model({"particle": t["side"], "front": t["front"], "side": t["side"], "top": t["top"]})
-alu, bleu, noir = ("side", [0.4, 5, 2, 11]), ("top", [1, 1, 15, 3]), ("side", [3, 9, 13, 9.5])
-m.box([0, 0, 0], [16, 16, 16], "side", [0, 0, 16, 16], per={"north": ("front", [0, 0, 16, 16]), "up": ("top", [0, 0, 16, 16])})
-m.add(bleu, [0, 16, -1.4], [16, 17, 16])
-for x in (0.05, 15.15):
-    m.add(alu, [x, 0, -1], [x + 0.8, 16, 0], skip="south")
-m.add(alu, [0.5, 4.6, -1], [15.5, 5.2, 0], skip="south")
-m.add(noir, [0.5, 12.8, -0.5], [15.5, 13.3, 0], skip="south")
-m.add(noir, [0.05, 0, -0.3], [15.95, 0.8, 0], skip="down")
-m.save(E + "distributeur")
+# distributeur et frigo : façades peintes, aucun relief ajouté (il faisait des barres flottantes)
 
 # monnayeur et TPE : la façade est dessinée par le mod (écran, fentes) : détails sur le dessus, les côtés et le dos
 m = Model.extend(E + "monnayeur", True)
@@ -117,26 +91,7 @@ for x in (0.3, 14.3):
     for z, h in ((0.8, 13), (13.8, 14)):
         m.add(fonce, [x, h, z], [x + 1.4, h + 0.5, z + 1.4])
         m.add(fonce, [x, 0, z], [x + 1.4, 0.6, z + 1.4])
-for y, z in ((4.9, 1.6), (10.9, 8.1)):
-    m.add(fonce, [1.5, y, z], [14.5, y + 0.4, z + 0.2])
-    for x in (2, 7.8, 13.6):
-        m.add(fonce, [x, y - 0.8, z], [x + 0.4, y + 1.2, z + 0.2])
 m.save(E + "etal")
-
-# frigo : grille de ventilation, charnières, éclairage, pieds
-for n in ("frigo", "frigo_ouvert"):
-    m = Model.extend(E + n, True)
-    cadre, sombre = m.mat("handle"), m.mat("sign", "south")
-    for y in (0.2, 0.7):
-        m.add(cadre, [2, y, 0.6], [14, y + 0.25, 1], skip="south")
-    z = (0.2, 1) if n == "frigo" else (0.2, 0.9)
-    for y in (3, 27):
-        m.add(cadre, [0.6, y, z[0]], [1.6, y + 1.6, z[1]])
-    m.add(cadre, [1.2, 32 - 0.8, 2], [14.8, 32, 3])
-    for x in (0.3, 14.5):
-        for zz in (1.5, 14):
-            m.add(cadre, [x, 0, zz], [x + 1.2, 0.3, zz + 1.2], skip="up")
-    m.save(E + n)
 
 # portant : montants et patins (extrémités seulement : les raccords restent ouverts)
 for n, x in (("portant_gauche", 0), ("portant_droite", 15)):
@@ -157,7 +112,7 @@ for x in (0, 14):
         m.add(socle, [x - 0.15, y, 6.3], [x + 2.15, y + 0.4, 9.7])
 m.save(E + "portique_antivol")
 
-NOMS = "borne_dab caisse caisse_tpe caisse_auto distributeur monnayeur tpe etagere gondole rayonnage_mural etal frigo portant portique_antivol".split()
+NOMS = "borne_dab caisse caisse_tpe caisse_auto monnayeur tpe etagere gondole rayonnage_mural etal portant portique_antivol".split()
 def parts(n):
     extra = {"etagere": ["_gauche", "_droite"], "gondole": ["_gauche", "_droite"], "portant": ["_gauche", "_droite"]}.get(n, [])
     return [(E + n + s, (0, 0, 0)) for s in [""] + extra]

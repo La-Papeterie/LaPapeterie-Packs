@@ -54,17 +54,9 @@ t = load(D + "door_factory")["textures"]
 m = Model({"particle": t["side"], "front": t["front"], "side": t["side"], "top": t["top"]})
 m.box([0, 0, 0], [16, 16, 16], "side", [0, 0, 16, 16], per={"north": ("front", [0, 0, 16, 16])})
 BORD = ("side", [0, 0, 16, 1.5])
-m.add(BORD, [0, 16, -1], [16, 17, 16])                            # plateau d'établi
-for x in (0.05, 14.95):
-    for z in (-0.4, 15.4):
-        m.add(BORD, [x, 0, z], [x + 1, 16, z + 1])                       # montants
-m.add(BORD, [0.6, 0, -0.4], [15.4, 1, 0], skip="south")
-m.add(BORD, [0.6, 8, -0.5], [15.4, 8.6, 0], skip="south")
-for x in (4, 10):
-    m.add(BORD, [x, 6.4, -0.8], [x + 2, 7, 0], skip="south")             # poignées
-m.add(BORD, [2, 17, 3], [5, 18.6, 8])                                    # étau
-m.add(BORD, [2.6, 17.4, 1.6], [4.4, 18.2, 3])
-m.add(BORD, [9, 17, 9], [14, 17.5, 14])                                  # porte en cours de montage
+m.add(BORD, [2, 16, 3], [5, 17.6, 8])                                    # étau
+m.add(BORD, [2.6, 16.4, 1.6], [4.4, 17.2, 3])
+m.add(BORD, [9, 16, 9], [14, 16.5, 14])                                  # porte en cours de montage
 m.save(D + "door_factory")
 
 sheet([("rideau %s %d" % (s, i), [(C + "white_%s_%d" % (s, i), (0, 0, 0))]) for s in ("left", "right") for i in (0, 2)]

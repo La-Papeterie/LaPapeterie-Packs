@@ -25,7 +25,6 @@ for x in (0, 14.6):
     m.add(f, [x + 0.3, 12, 6], [x + 1.1, 15, 7], rot=None)
     m.add(f, [x + 0.3, 13, 7], [x + 1.1, 14, 13])
 m.add(f, [0, 14.4, 1.6], [16, 15.2, 2.6])
-m.add(f, [1, 7.5, 12.8], [15, 8.1, 13.2])
 for x in (3.5, 8, 12.5):
     m.add(f, [x - 0.3, 16, 2], [x + 0.3, 16.4, 16])
 m.save(M + "abri_quai")
@@ -50,33 +49,20 @@ m = bloc("composteur"); metal, f = m.mat(0), m.mat(1)
 m.add(metal, [5, 0, 5.5], [11, 0.8, 11.5])
 bolts(m, metal, [(5.3, 5.8), (10.1, 5.8), (5.3, 10.6), (10.1, 10.6)], 0.8)
 m.add(metal, [4.3, 18, 4.8], [11.7, 18.8, 11.2])                               # capot
-m.add(metal, [6, 12.5, 4.4], [10, 13.1, 5], skip="south")                      # fente à billets
-m.add(metal, [6.6, 15, 4.6], [9.4, 17, 5], skip="south")
 m.save(M + "composteur")
 
 m = bloc("comptoir_enregistrement"); f, dessus, metal = m.mat(0), m.mat(1), m.mat(2)
-m.add(metal, [0, 0, 5.4], [16, 1.2, 6], skip="south")                          # plinthe
-m.add(metal, [0, 12.6, 5.4], [10, 13.2, 6], skip="south")
-for x in (0, 9.6):
-    m.add(metal, [x, 1.2, 5.6], [x + 0.4, 12.6, 6], skip="south")
 m.add(dessus, [1.5, 15, 8], [6.5, 15.5, 11])                                   # clavier
 m.add(metal, [9.5, 15, 7], [12, 16, 8.5])
 m.save(M + "comptoir_enregistrement")
 
 m = bloc("distributeur"); s, metal = m.mat(0), m.mat(2)
 m.add(metal, [1.6, 0, 3.6], [14.4, 1, 12.4])
-for x in (1.4, 14):
-    m.add(metal, [x, 8, 3.4], [x + 0.6, 23, 4.4])
-m.add(metal, [2, 8, 3], [14, 8.8, 4], skip="south")                            # tablette
-m.add(metal, [4, 3, 3.6], [12, 6, 4], skip="south")                            # trappe
-m.add(metal, [5, 4, 3.3], [11, 4.5, 3.6], skip="south")
 m.add(metal, [3, 24.5, 5], [13, 25.2, 11])
 m.save(M + "distributeur")
 
 m = bloc("haut_parleur"); metal, h = m.mat(0), m.mat(1)
 m.add(metal, [6, 15.4, 6], [10, 16, 10])
-for y in (6.8, 8.2, 9.6, 11):
-    m.add(metal, [4.5, y, 4.6], [11.5, y + 0.5, 5], skip="south")
 for x in (3.6, 12):
     m.add(metal, [x, 8, 7], [x + 0.4, 14, 9])
 m.add(metal, [3.6, 13.6, 7.6], [12.4, 14, 8.4])
