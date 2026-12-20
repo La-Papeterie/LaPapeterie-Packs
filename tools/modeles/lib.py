@@ -7,6 +7,7 @@ MODS = {}
 for base in ("src/main/resources/assets", "fabric/src/main/resources/assets"):
     for d in glob.glob("../Repos/LaPapeterie-*-main/%s/*" % base):
         MODS.setdefault(os.path.basename(d), []).append(d)
+KEEP = ("render_type", "ambientocclusion", "gui_light")
 DIRS = ("down", "up", "north", "south", "west", "east")
 
 def split(ref):
@@ -42,7 +43,8 @@ def load(ref, original=True):
         up = load(m["parent"], original)
         m = {"textures": {**up.get("textures", {}), **m.get("textures", {})},
              "elements": m.get("elements", up.get("elements", [])),
-             "display": {**up.get("display", {}), **m.get("display", {})}, "parent": m["parent"]}
+             "display": {**up.get("display", {}), **m.get("display", {})}, "parent": m["parent"],
+             **{k: x[k] for x in (up, m) for k in KEEP if k in x}}
     return m
 
 def auto_uv(d, a, b):
@@ -126,6 +128,7 @@ class Model:
         m = load(ref)
         o = cls(dict(m["textures"]), m, open)
         o.m["elements"] = copy.deepcopy(m["elements"])
+        o.m.update({k: m[k] for k in KEEP if k in m})
         return o
 
     def mat(self, name, face="north"):
