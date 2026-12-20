@@ -29,7 +29,6 @@ for n in ("caisse", "caisse_tpe"):
     m = Model.extend(E + n)
     sombre, touche, papier = m.mat("screen_panel", "west"), m.mat("keypad", "up"), m.mat("receipt")
     feet(m, sombre, 2.5, 13.5, 3, 13)
-    keys(m, m.mat("drawer_handle"), 4.3, 4.5, 4.3, 4, 3)
     m.add(sombre, [6.5, 4, 10.2], [9.5, 4.8, 11.8], skip="down")
     m.add(sombre, [3, 12, 9.8], [13, 12.5, 12.2])
     m.add(papier, [10.6, 7.5, 5.8], [12.4, 8.6, 6.1])
@@ -38,7 +37,6 @@ for n in ("caisse", "caisse_tpe"):
 # caisse automatique : cadre d'écran, douchette, sacs, terminal
 m = Model.extend(E + "caisse_auto", True)
 noir, alu = m.mat("dos_ecran", "south"), m.mat("socle", "up")
-keys(m, alu, 6.4, 19.5, 3.7, 3, 1)
 for x in (12.5, 15):
     m.add(alu, [x, 12, 2], [x + 0.4, 14.5, 9])
 m.add(alu, [12.5, 14.5, 5], [15.4, 14.9, 5.6])

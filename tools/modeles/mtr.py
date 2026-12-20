@@ -25,8 +25,6 @@ for x in (0, 14.6):
     m.add(f, [x + 0.3, 12, 6], [x + 1.1, 15, 7], rot=None)
     m.add(f, [x + 0.3, 13, 7], [x + 1.1, 14, 13])
 m.add(f, [0, 14.4, 1.6], [16, 15.2, 2.6])
-for x in (3.5, 8, 12.5):
-    m.add(f, [x - 0.3, 16, 2], [x + 0.3, 16.4, 16])
 m.save(M + "abri_quai")
 
 m = bloc("banc_quai"); fer, bois = m.mat(0), m.mat(2)
@@ -52,13 +50,11 @@ m.add(metal, [4.3, 18, 4.8], [11.7, 18.8, 11.2])                               #
 m.save(M + "composteur")
 
 m = bloc("comptoir_enregistrement"); f, dessus, metal = m.mat(0), m.mat(1), m.mat(2)
-m.add(dessus, [1.5, 15, 8], [6.5, 15.5, 11])                                   # clavier
-m.add(metal, [9.5, 15, 7], [12, 16, 8.5])
 m.save(M + "comptoir_enregistrement")
 
 m = bloc("distributeur"); s, metal = m.mat(0), m.mat(2)
 m.add(metal, [1.6, 0, 3.6], [14.4, 1, 12.4])
-m.add(metal, [3, 24.5, 5], [13, 25.2, 11])
+m.add(metal, [3, 24, 5], [13, 24.7, 11])
 m.save(M + "distributeur")
 
 m = bloc("haut_parleur"); metal, h = m.mat(0), m.mat(1)
