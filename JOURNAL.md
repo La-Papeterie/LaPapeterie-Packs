@@ -2,7 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
-- 20/12/2026 - Yahiito (+Claude) : retouche photoréaliste ComfyUI locale (tools/comfy_retouche.py, règles tools/comfy_regles/) sur Véhicules, ArchitectureCraft, Casino. Dans build/ seulement, pas installé ni testé ; originaux dans pilote-autres/avant_comfy/.
+- 20/12/2026 - Yahiito (+Claude) : retouche photoréaliste ComfyUI locale (tools/comfy_retouche.py, règles tools/comfy_regles/) sur Véhicules, ArchitectureCraft, Casino, Économie, MTR (hors trains/avion). Dans build/ seulement, pas installé ni testé ; originaux dans pilote-autres/avant_comfy/.
 - 20/12/2026 - Yahiito (+Claude) : 112 textures 512 pour les nouveaux marquages de FlenixRoads 1.2.6 (passages, flèches, rabattements, mots, vitesses, hachures, places). Mots et vitesses redessinés avec une vraie police (tools/RoadGen.java). Dans build/ seulement, pas installé ni testé ; demande le mod 1.2.6.
 - 20/12/2026 - Yahiito (+Claude) : FlenixRoads, les 772 blocs régénérés avec les matières ComfyUI, marquages à contours lissés, jaune routier adouci (tools/RoadGen.java). Copiés dans build/, pas installés ni testés. Nouveaux marquages : en attente des noms côté mod FlenixRoads. Atlas des blocs très lourd en 512 (mémoire vidéo).
 - 20/12/2026 - Yahiito (+Claude) : FlenixRoads, essai avec matières ComfyUI (tools/RoadGen.java les rend raccordables et compose par-dessus ; consignes dans tools/comfy_matieres.md). Planche flenixroads_comfy_essai.png. Les 772 ne sont pas encore générées (accord attendu) ; build/ garde la version précédente.

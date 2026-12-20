@@ -12,7 +12,7 @@ PROMPT = ("Turn this flat game texture into a photorealistic texture of the same
           "{mat}, fine surface detail, soft even studio light. Keep exactly the same layout, shapes, positions, colours "
           "and framing, filling the whole square, no perspective, no added objects, no background.")
 MAT = "real materials, painted metal, glass, plastic"
-# Règles par mod : tools/comfy_regles/<mod>.json, liste de {"re", "mat", "tile", "keep", "skip"}.
+# Règles par mod : tools/comfy_regles/<mod>.json, liste de {"re", "mat", "tile", "chroma", "keep", "skip"}.
 def rules(mod):
     f = "tools/comfy_regles/%s.json" % mod
     return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else []
@@ -52,13 +52,16 @@ def main():
             src = os.path.join(root, f)
             rel = os.path.relpath(src, bak).replace("\\", "/")
             r = next((r for r in rl if re.search(r["re"], rel)), {})
-            if r.get("skip") or os.path.exists(os.path.join(cur, rel) + ".mcmeta") or "__rv" in rel:
+            if r.get("skip"):
+                shutil.copy(src, os.path.join(cur, rel))
+                continue
+            if os.path.exists(os.path.join(cur, rel) + ".mcmeta") or "__rv" in rel:
                 continue
             dst = os.path.join(cur, rel)
             name = "rt_%s_%s" % (mod, rel[:-4].replace("/", "_"))
             if re.search(flt, rel):
                 ai = run(src, PROMPT.format(mat=r.get("mat", MAT)), name)
-                java("post", src, ai, dst, "1" if r.get("tile") else "0", r.get("keep", ""))
+                java("post", src, ai, dst, ("t" if r.get("tile") else "-") + ("c" if r.get("chroma") else ""), r.get("keep", ""))
                 print(rel, flush=True)
             pairs.append("%s|%s|%s" % (src, dst, rel))
     os.makedirs("pilote-autres/planches", exist_ok=True)

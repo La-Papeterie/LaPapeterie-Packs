@@ -15,7 +15,7 @@ public class Retouche {
 
     public static void main(String[] a) throws Exception {
         if (a[0].equals("prep")) prep(a[1], a[2]);
-        else if (a[0].equals("post")) post(a[1], a[2], a[3], a[4].equals("1"), a.length > 5 ? a[5] : "");
+        else if (a[0].equals("post")) post(a[1], a[2], a[3], a[4], a.length > 5 ? a[5] : "");
         else planche(a);
     }
 
@@ -52,12 +52,23 @@ public class Retouche {
     }
 
     /** keep : "x,y,l,h;..." en fractions 0..1, zones reprises de l'original (textes, chiffres). */
-    static void post(String orig, String ai, String out, boolean tile, String keep) throws IOException {
+    static void post(String orig, String ai, String out, String flags, String keep) throws IOException {
         BufferedImage o = read(orig);
         int w = o.getWidth(), h = o.getHeight();
         BufferedImage r = resize(read(ai), w, h);
         int[] po = o.getRGB(0, 0, w, h, null, 0, w), pr = r.getRGB(0, 0, w, h, null, 0, w), q = pr.clone();
-        if (tile) for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+        if (flags.contains("c")) for (double[] off = {0}; off[0] == 0; off[0] = 1) {
+            double sum = 0; int n = 0;
+            for (int i = 0; i < q.length; i++) if (po[i] >>> 24 > 127) { sum += lum(po[i]) - lum(pr[i]); n++; }
+            double lift = sum / Math.max(1, n);                          // même luminosité moyenne que l'original
+        for (int i = 0; i < q.length; i++) {      // teintes d'origine, matière de l'IA
+            double d = lum(pr[i]) - lum(po[i]) + lift;
+            int v = 0xFF000000;
+            for (int c = 0; c < 24; c += 8) v |= (int) Math.max(0, Math.min(255, (po[i] >> c & 255) + d)) << c;
+            q[i] = pr[i] = v;
+        }
+        }
+        if (flags.contains("t")) for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
             // bords remplacés par le milieu de l'image (continu d'un bloc à l'autre)
             double ex = Math.min(x + .5, w - x - .5) / (w * 0.16), ey = Math.min(y + .5, h - y - .5) / (h * 0.16);
             double t = Math.max(0, Math.min(1, Math.min(ex, ey)));
@@ -81,6 +92,8 @@ public class Retouche {
         res.setRGB(0, 0, w, h, q, 0, w);
         ImageIO.write(res, "png", new File(out));
     }
+
+    static double lum(int c) { return 0.299 * (c >> 16 & 255) + 0.587 * (c >> 8 & 255) + 0.114 * (c & 255); }
 
     static int mix(int a, int b, double t) {
         int v = 0xFF000000;
