@@ -38,11 +38,9 @@ r = Model(t)
 # bloc opaque dans le mod : le cube reste plein, le relief est ajouté autour
 SOMBRE, JAUNE, GRIS = [8.6, 2.2, 9.4, 8.8], [1.2, 11.6, 4.2, 14.8], [1, 1, 6, 6]
 r.box([0, 0, 0], [16, 16, 16], "cote", [0, 0, 16, 16], per={"north": ("face", [0, 0, 16, 16])})
-for x, y, x2, y2 in ((2, 6.6, 7.6, 12.2), (6.8, 6.6, 12.4, 12.2)):              # bagues et pare-soleil des objectifs
-    r.box([x, y2 - 0.5, -1.2], [x2, y2, 0], "cote", SOMBRE, skip="south")
-    r.box([x, y, -0.5], [x + 0.5, y2 - 0.5, 0], "cote", SOMBRE, skip="south")
-    r.box([x2 - 0.5, y, -0.5], [x2, y2 - 0.5, 0], "cote", SOMBRE, skip="south")
-    r.box([x, y - 0.5, -0.5], [x2, y, 0], "cote", SOMBRE, skip="south")
+r.box([3.2, 12.9, -1.4], [14.6, 13.4, 0], "cote", SOMBRE, skip="south")          # pare-soleil des objectifs
+for x in (3.2, 14.1):                                                            # joues
+    r.box([x, 7, -0.6], [x + 0.5, 12.9, 0], "cote", SOMBRE, skip="south")
 for x, x2 in ((-0.4, 0.6), (15.4, 16.4)):                                        # cornières
     r.box([x, 0, -0.4], [x2, 16, 0.6], "cote", SOMBRE)
     r.box([x, 0, 15.4], [x2, 16, 16.4], "cote", SOMBRE)
