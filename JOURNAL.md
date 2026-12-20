@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : Multimédia, 24 bouteilles (étiquettes lisibles, verre, capsule) et micro redessinés (tools/BottleGen.java). Gardés en automatique car corrects : écrans, appareils de scène, verres, personnages, images du téléphone. Dans build/ seulement, ni zippé ni installé, pas testé.
 - 19/12/2026 - Yahiito (+Claude) : icônes redessinées (tools/IconGen.java) : 13 connecteurs de rails MTR, radar, carte grise, totem de prix, outil de liaison, carte bancaire, clé de gérant. PersoManager gardé tel quel (version automatique meilleure qu'un lissage). Dans build/ seulement, pas installé ni testé.
 - 19/12/2026 - Yahiito (+Claude) : pièces et billets redessinés d'après les vrais euros (bords, carte d'Europe, globe, fenêtres/portails, holo ; 1 € = centre argent, 2 € = centre or). Redessinés à la main dans tools/MoneyGen.java, aucune image officielle utilisée. Dans build/ seulement, pas installé ni testé.
 - 19/12/2026 - Yahiito (+Claude) : lot Économie/Casino (tools/MoneyGen.java : 8 pièces, 7 billets, 8 jetons avec valeur). Copiés dans build/ avec la télécommande, pas encore zippés ni installés (en attente de « installe »). Pas testé en jeu. ComfyUI non démarré, Blockbench indisponible : rendu logiciel.
