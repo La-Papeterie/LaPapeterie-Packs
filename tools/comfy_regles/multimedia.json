@@ -1,0 +1,5 @@
+[{"re":"^(entity|gram|mob_effect|particle)/|airpods_worn|^item/(drink/|barman|dancer|carte_identite|permis|microphone)|iphone_[a-z]+_side|block/(lens|strobe_tube|fixture_body|enceinte_bluetooth)|block/(marble_|felt_|velvet_|leather_|wood_|polished_concrete|liquid_|ice|chrome|porcelain|gold_foil|led_floor)","skip":true},
+ {"re":"iphone_","chroma":true,"mat":"real smartphone: brushed aluminium, glass, camera lenses"},
+ {"re":"item/drink/","mat":"real glass drink bottle with paper label and liquid inside"},
+ {"re":"carte_identite|permis|subscription|ticket","mat":"real laminated plastic card or printed paper ticket"},
+ {"re":"block/","chroma":true,"mat":"real audio, stage, bar and office equipment: painted metal, glass, plastic, rubber, fabric"}]
