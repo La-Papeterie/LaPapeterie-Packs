@@ -134,7 +134,7 @@ class Model:
 
     def mat(self, name, face="north"):
         """(texture, uv) de la face d'un élément d'origine, pour réutiliser sa matière."""
-        e = next(e for e in self.m["elements"] if e.get("name") == name)
+        e = self.m["elements"][name] if isinstance(name, int) else next(e for e in self.m["elements"] if e.get("name") == name)
         f = e["faces"].get(face) or next(iter(e["faces"].values()))
         return f["texture"][1:], f.get("uv") or auto_uv(face, e["from"], e["to"])
 
