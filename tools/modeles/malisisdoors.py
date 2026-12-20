@@ -25,18 +25,28 @@ for side in ("left", "right"):
         m.m["elements"].append(rod)
         m.save(ref)
 
-m = Model.extend(D + "doorbell", True)
-plaque, bouton = m.m["elements"][0]["faces"]["east"], m.m["elements"][1]["faces"]["north"]
-P, B = ("bell", plaque["uv"]), ("bell", bouton["uv"])
-m.add(P, [5, 3.5, 15.6], [11, 4, 16], skip="south")
-m.add(P, [5, 12, 15.6], [11, 12.5, 16], skip="south")
-for x in (5, 10.5):
-    m.add(P, [x, 4, 15.6], [x + 0.5, 12, 16], skip="south")
-for y in (4.5, 11):
-    m.add(P, [7.7, y, 14.8], [8.3, y + 0.5, 15], skip="south")
-for a, b in (([6.5, 7.5, 14.6], [9.5, 8, 15]), ([6.5, 10, 14.6], [9.5, 10.5, 15]),
-             ([6.5, 8, 14.6], [7, 10, 15]), ([9, 8, 14.6], [9.5, 10, 15])):
-    m.add(P, a, b, skip="south")
+# sonnette murale : platine fine à coins arrondis, bouton rond saillant avec anneau, porte-nom, vis (dos au mur : z=16)
+m = Model({"particle": D + "doorbell", "s": D + "doorbell"}, load(D + "doorbell"), open=True)
+PLATE, BOUTON, ANNEAU, NOM, BORD, VIS = [0, 0, 8, 14], [8, 0, 12, 4], [12, 0, 16, 4], [8, 4, 16, 7], [8, 8, 12, 12], [12, 8, 14, 10]
+
+def face(a, b, avant, cote=BORD):
+    """Pièce saillante : la zone `avant` sur la face visible (nord), la tranche ailleurs."""
+    m.box(a, b, "s", cote, per={"north": ("s", avant)}, skip="south")
+
+def disque(cx, cy, r, z0, z1, avant, cote):
+    for dx, dy, dz in ((r, r * 0.55, 0), (r * 0.55, r, 0.01), (r * 0.83, r * 0.83, 0.02)):
+        face([cx - dx, cy - dy, z0 + dz], [cx + dx, cy + dy, z1], avant, cote)
+
+# platine 4 x 7 px, coins arrondis en trois marches
+face([6.6, 4.5, 15.45], [9.4, 11.5, 16], PLATE)
+face([6, 5.1, 15.46], [10, 10.9, 16], PLATE)
+face([6.25, 4.75, 15.47], [9.75, 11.25, 16], PLATE)
+disque(8, 8.9, 1.25, 15.05, 15.5, ANNEAU, ANNEAU)                                # anneau
+disque(8, 8.9, 0.8, 14.6, 15.1, BOUTON, BOUTON)                                  # bouton bombé
+face([6.5, 5.6, 15.25], [9.5, 6.9, 15.5], ANNEAU, ANNEAU)                        # cadre du porte-nom
+face([6.7, 5.75, 15.2], [9.3, 6.75, 15.3], NOM, ANNEAU)
+for x, y in ((6.45, 10.45), (9.05, 10.45), (6.45, 5.0), (9.05, 5.0)):            # vis
+    face([x, y, 15.3], [x + 0.5, y + 0.5, 15.5], VIS, ANNEAU)
 m.save(D + "doorbell")
 
 # atelier de portes : bloc opaque, le cube reste plein

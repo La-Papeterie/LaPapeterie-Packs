@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : sonnette MalisisDoors refaite (platine inox ComfyUI, bouton laiton, porte-nom, vis ; tools/SonnetteGen.java). Dans build/ seulement, pas testé en jeu.
 - 20/12/2026 - Yahiito (+Claude) : complément modèles 3D (reste Multimédia, garde-corps MTR, faces cachées non dessinées, reliefs latéraux dans le bloc). Portes MalisisDoors (OBJ, déjà détaillées), écrans, panneaux plats, verres et blocs dessinés par le code : inchangés. Pas testé en jeu.
 - 20/12/2026 - Yahiito (+Claude) : modèles 3D Multimédia (comptoirs, machines, sanitaires, sièges, TV au dos...). Écrans, panneaux plats et verres inchangés. Dans build/ seulement, pas testé en jeu.
 - 20/12/2026 - Yahiito (+Claude) : modèles 3D MTR (16 blocs ; écrans et cubes pleins inchangés ; tools/modeles/mtr.py). Dans build/ seulement, pas testé en jeu.
