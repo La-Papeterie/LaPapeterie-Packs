@@ -146,7 +146,7 @@ public class RoadGen {
         int avg = average(src);
         double th = base.startsWith("roadblock") ? -1 : threshold(src);
         if (th >= 0) return pavers(base, src, th, seed, variant);
-        String m = base.contains("dried") ? "terre" : base.contains("muddy") ? "terre"
+        String m = base.contains("dried") ? "terre" : base.contains("muddy") ? "sable"
                 : base.contains("concrete") || base.contains("pale") ? "beton"
                 : base.startsWith("sidewalk") || base.equals("streetblocks14") ? "granit" : "asphalte";
         double gain = m.equals("asphalte") ? (lum(avg) > 150 ? 0.35 : base.contains("light") ? 1.0 : 0.75) : m.equals("terre") ? 1.0 : 0.8;
@@ -224,16 +224,32 @@ public class RoadGen {
     // ------------------------------------------------------------ vectorisation des masques
     static boolean on(boolean[] m, int w, int x, int y) { return x >= 0 && y >= 0 && x < w && y < w && m[y * w + x]; }
 
-    /** Contours des pixels pleins, simplifiés (les escaliers deviennent des obliques droites), en coordonnées 512. */
-    static Area vector(boolean[] m, int w) {
+    /** Contours lisses à bords francs : masque agrandi x4, traits d'un pixel reliés, escaliers lissés, vrais angles gardés. */
+    static Area vector(boolean[] src, int sw) {
+        int F = 4, w = sw * F;
+        boolean[] m = new boolean[w * w];
+        for (int y = 0; y < w; y++) for (int x = 0; x < w; x++) m[y * w + x] = src[(y / F) * sw + x / F];
+        for (int y = 0; y < sw; y++) for (int x = 0; x < sw; x++) {                    // traits d'un pixel : épaissis
+            if (!src[y * sw + x] || thick(src, sw, x, y)) continue;
+            for (int j = Math.max(0, y * F - 2); j < Math.min(w, (y + 1) * F + 2); j++)
+                for (int i = Math.max(0, x * F - 2); i < Math.min(w, (x + 1) * F + 2); i++) m[j * w + i] = true;
+        }
+        for (int y = 0; y < sw - 1; y++) for (int x = 0; x < sw - 1; x++) {
+            boolean a = src[y * sw + x], b = src[y * sw + x + 1], c = src[(y + 1) * sw + x], d = src[(y + 1) * sw + x + 1];
+            boolean main = a && d && !b && !c && !(thick(src, sw, x, y) && thick(src, sw, x + 1, y + 1));
+            boolean anti = b && c && !a && !d && !(thick(src, sw, x + 1, y) && thick(src, sw, x, y + 1));
+            if (!main && !anti) continue;
+            int cx = (x + 1) * F, cy = (y + 1) * F;                                  // losange au point de contact
+            for (int j = -F; j < F; j++) for (int i = -F; i < F; i++) if (Math.abs(i + .5) + Math.abs(j + .5) <= F) m[(cy + j) * w + cx + i] = true;
+        }
         Map<Integer, List<Integer>> next = new HashMap<>();
-        int W = w + 1;
+        int V = w + 1;
         for (int y = 0; y < w; y++) for (int x = 0; x < w; x++) {
             if (!m[y * w + x]) continue;
-            if (!on(m, w, x, y - 1)) next.computeIfAbsent(y * W + x, k -> new ArrayList<>()).add(y * W + x + 1);
-            if (!on(m, w, x + 1, y)) next.computeIfAbsent(y * W + x + 1, k -> new ArrayList<>()).add((y + 1) * W + x + 1);
-            if (!on(m, w, x, y + 1)) next.computeIfAbsent((y + 1) * W + x + 1, k -> new ArrayList<>()).add((y + 1) * W + x);
-            if (!on(m, w, x - 1, y)) next.computeIfAbsent((y + 1) * W + x, k -> new ArrayList<>()).add(y * W + x);
+            if (!on(m, w, x, y - 1)) next.computeIfAbsent(y * V + x, k -> new ArrayList<>()).add(y * V + x + 1);
+            if (!on(m, w, x + 1, y)) next.computeIfAbsent(y * V + x + 1, k -> new ArrayList<>()).add((y + 1) * V + x + 1);
+            if (!on(m, w, x, y + 1)) next.computeIfAbsent((y + 1) * V + x + 1, k -> new ArrayList<>()).add((y + 1) * V + x);
+            if (!on(m, w, x - 1, y)) next.computeIfAbsent((y + 1) * V + x, k -> new ArrayList<>()).add(y * V + x);
         }
         Path2D path = new Path2D.Double(Path2D.WIND_NON_ZERO);
         double f = N / (double) w;
@@ -245,77 +261,50 @@ public class RoadGen {
                 if (out == null) break;
                 int to = out.remove(out.size() - 1);
                 if (out.isEmpty()) next.remove(cur);
-                loop.add(new int[]{cur % W * 2, cur / W * 2});          // coordonnées doublées : milieux entiers
+                loop.add(new int[]{cur % V, cur / V});
                 cur = to;
             } while (cur != start);
-            if (loop.size() < 3) continue;
-            loop = destair(loop, w);
             int n = loop.size();
+            if (n < 8) continue;
+            boolean[] fixed = new boolean[n];
+            for (int i = 0; i < n; i++) {
+                int[] p = loop.get(i);
+                if (p[0] == 0 || p[0] == w) fixed[i] = true;                          // bords de tuile : raccord intact
+                if (p[1] == 0 || p[1] == w) fixed[i] = true;
+                if (run(loop, i, -1) >= 3 * F && run(loop, i, 1) >= 3 * F && turns(loop, i)) fixed[i] = true;
+            }
+            double[] px = new double[n], py = new double[n];
+            for (int i = 0; i < n; i++) { px[i] = loop.get(i)[0]; py[i] = loop.get(i)[1]; }
+            for (int it = 0; it < 90; it++) {                                       // lissage (écart type ~1,7 pixel d'origine)
+                double[] qx = px.clone(), qy = py.clone();
+                for (int i = 0; i < n; i++) if (!fixed[i]) {
+                    int a = (i + n - 1) % n, b = (i + 1) % n;
+                    qx[i] = (px[a] + 2 * px[i] + px[b]) / 4; qy[i] = (py[a] + 2 * py[i] + py[b]) / 4;
+                }
+                px = qx; py = qy;
+            }
+            List<int[]> sm = new ArrayList<>();                                     // puis droites : efface l'ondulation restante
+            for (int i = 0; i < n; i++) sm.add(new int[]{(int) Math.round(px[i] * 16), (int) Math.round(py[i] * 16)});
             boolean[] keep = new boolean[n];
             List<Integer> anchors = new ArrayList<>();
-            for (int i = 0; i < n; i++) { int[] p = loop.get(i); if (p[0] == 0 || p[1] == 0 || p[0] == 2 * w || p[1] == 2 * w) anchors.add(i); }   // bords de tuile conservés
+            for (int i = 0; i < n; i++) if (fixed[i]) anchors.add(i);
             if (anchors.size() < 2) {
-                int a = 0, far = 0; double best = -1;
-                if (!anchors.isEmpty()) a = anchors.get(0);
-                for (int i = 0; i < n; i++) { double d = Math.hypot(loop.get(i)[0] - loop.get(a)[0], loop.get(i)[1] - loop.get(a)[1]); if (d > best) { best = d; far = i; } }
+                int a = anchors.isEmpty() ? 0 : anchors.get(0), far = a; double best = -1;
+                for (int i = 0; i < n; i++) { double d = Math.hypot(px[i] - px[a], py[i] - py[a]); if (d > best) { best = d; far = i; } }
                 anchors = new ArrayList<>(List.of(Math.min(a, far), Math.max(a, far)));
             }
             for (int i = 0; i < anchors.size(); i++) {
                 int a = anchors.get(i), b = anchors.get((i + 1) % anchors.size());
                 keep[a] = keep[b] = true;
-                simplify(loop, keep, a, b <= a ? b + n : b, 1.9);
+                simplify(sm, keep, a, b <= a ? b + n : b, 3.0 * 16);
             }
-            boolean first = true;
-            for (int i = 0; i < n; i++) if (keep[i]) {
-                if (first) path.moveTo(loop.get(i)[0] * f / 2, loop.get(i)[1] * f / 2); else path.lineTo(loop.get(i)[0] * f / 2, loop.get(i)[1] * f / 2);
-                first = false;
-            }
+            List<double[]> poly = new ArrayList<>();
+            for (int i = 0; i < n; i++) if (keep[i]) poly.add(new double[]{px[i] * f, py[i] * f});
+            for (int it = 0; it < 3; it++) poly = chaikin(poly);
+            for (int i = 0; i < poly.size(); i++) if (i == 0) path.moveTo(poly.get(i)[0], poly.get(i)[1]); else path.lineTo(poly.get(i)[0], poly.get(i)[1]);
             path.closePath();
         }
-        Area area = new Area(path);
-        for (int y = 0; y < w - 1; y++) for (int x = 0; x < w - 1; x++) {            // pixels reliés par un coin : trait continu
-            boolean a = m[y * w + x], b = m[y * w + x + 1], c = m[(y + 1) * w + x], d = m[(y + 1) * w + x + 1];
-            Path2D q = new Path2D.Double();
-            if (a && d && !b && !c && (thick(m, w, x, y) || thick(m, w, x + 1, y + 1))) continue;
-            if (b && c && !a && !d && (thick(m, w, x + 1, y) || thick(m, w, x, y + 1))) continue;
-            if (a && d && !b && !c) { q.moveTo((x + 1) * f, y * f); q.lineTo((x + 2) * f, (y + 1) * f); q.lineTo((x + 1) * f, (y + 2) * f); q.lineTo(x * f, (y + 1) * f); }
-            else if (b && c && !a && !d) { q.moveTo((x + 1) * f, y * f); q.lineTo((x + 2) * f, (y + 1) * f); q.lineTo((x + 1) * f, (y + 2) * f); q.lineTo(x * f, (y + 1) * f); }
-            else continue;
-            q.closePath(); area.add(new Area(q));
-        }
-        return area;
-    }
-
-    static List<int[]> destair(List<int[]> unit, int w) {
-        int n = unit.size();
-        List<int[]> c = new ArrayList<>();                                            // sommets (changements de direction)
-        for (int i = 0; i < n; i++) {
-            int[] a = unit.get((i + n - 1) % n), p = unit.get(i), b = unit.get((i + 1) % n);
-            if ((p[0] - a[0]) * (b[1] - p[1]) != (p[1] - a[1]) * (b[0] - p[0])) c.add(p);
-        }
-        int m = c.size();
-        int[] turn = new int[m];
-        for (int i = 0; i < m; i++) {
-            int[] a = c.get((i + m - 1) % m), p = c.get(i), b = c.get((i + 1) % m);
-            turn[i] = Integer.signum((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]));
-        }
-        List<int[]> out = new ArrayList<>();
-        for (int i = 0; i < m; i++) {
-            int[] p = c.get(i), q = c.get((i + 1) % m);
-            int len = (Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1])) / 2;
-            boolean edge = p[0] == q[0] && (p[0] == 0 || p[0] == 2 * w) || p[1] == q[1] && (p[1] == 0 || p[1] == 2 * w);
-            if (len <= 4 && !edge && turn[i] != turn[(i + 1) % m]) add(out, new int[]{(p[0] + q[0]) / 2, (p[1] + q[1]) / 2});
-            else { add(out, p); add(out, q); }
-        }
-        if (out.size() > 1 && Arrays.equals(out.get(0), out.get(out.size() - 1))) out.remove(out.size() - 1);
-        return out;
-    }
-    static void add(List<int[]> l, int[] p) { if (l.isEmpty() || !Arrays.equals(l.get(l.size() - 1), p)) l.add(p); }
-
-    static boolean thick(boolean[] m, int w, int x, int y) {
-        for (int dy = -1; dy <= 0; dy++) for (int dx = -1; dx <= 0; dx++)
-            if (on(m, w, x + dx, y + dy) && on(m, w, x + dx + 1, y + dy) && on(m, w, x + dx, y + dy + 1) && on(m, w, x + dx + 1, y + dy + 1)) return true;
-        return false;
+        return new Area(path);
     }
 
     static void simplify(List<int[]> l, boolean[] keep, int a, int b, double eps) {
@@ -333,6 +322,40 @@ public class RoadGen {
         keep[at % n] = true;
         simplify(l, keep, a, at, eps);
         simplify(l, keep, at, b, eps);
+    }
+
+    static List<double[]> chaikin(List<double[]> l) {
+        int n = l.size();
+        List<double[]> o = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            double[] a = l.get((i + n - 1) % n), p = l.get(i), b = l.get((i + 1) % n);
+            double ux = p[0] - a[0], uy = p[1] - a[1], vx = b[0] - p[0], vy = b[1] - p[1];
+            double turn = Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy));
+            boolean edge = p[0] < 1 || p[1] < 1 || p[0] > N - 1 || p[1] > N - 1;
+            if (turn > 1.05 || edge) { o.add(p); continue; }                        // plus de 60° : angle voulu
+            o.add(new double[]{p[0] - ux * 0.25, p[1] - uy * 0.25});
+            o.add(new double[]{p[0] + vx * 0.25, p[1] + vy * 0.25});
+        }
+        return o;
+    }
+
+    static boolean turns(List<int[]> l, int i) {
+        int n = l.size();
+        int[] a = l.get((i + n - 1) % n), p = l.get(i), b = l.get((i + 1) % n);
+        return (p[0] - a[0]) * (b[1] - p[1]) != (p[1] - a[1]) * (b[0] - p[0]);
+    }
+
+    /** Longueur du segment droit partant du sommet i dans le sens d. */
+    static int run(List<int[]> l, int i, int d) {
+        int n = l.size(), k = 1;
+        while (k < 64 && !turns(l, Math.floorMod(i + d * k, n))) k++;
+        return k;
+    }
+
+    static boolean thick(boolean[] m, int w, int x, int y) {
+        for (int dy = -1; dy <= 0; dy++) for (int dx = -1; dx <= 0; dx++)
+            if (on(m, w, x + dx, y + dy) && on(m, w, x + dx + 1, y + dy) && on(m, w, x + dx, y + dy + 1) && on(m, w, x + dx + 1, y + dy + 1)) return true;
+        return false;
     }
 
     static BufferedImage raster(Area a) {
@@ -355,6 +378,9 @@ public class RoadGen {
     static BufferedImage paint(BufferedImage src, int seed) {
         BufferedImage m = raster(vector(mask(src, p -> p >>> 24 > 127), src.getWidth()));
         int col = average(src);
+        int cr = col >> 16 & 255, cg = col >> 8 & 255, cb = col & 255;
+        if (cr > 150 && cg > 150 && cb < 110) col = 0xD6AC2C;                       // jaune routier, moins criard
+        else if (lum(col) > 180) col = 0xDCDBD4;                                     // blanc légèrement cassé
         float[] v = mat("peinture", 0), road = mat("asphalte", 0);
         int[] o = new int[N * N];
         for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {

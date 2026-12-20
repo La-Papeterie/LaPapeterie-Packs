@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : FlenixRoads, les 772 blocs régénérés avec les matières ComfyUI, marquages à contours lissés, jaune routier adouci (tools/RoadGen.java). Copiés dans build/, pas installés ni testés. Nouveaux marquages : en attente des noms côté mod FlenixRoads. Atlas des blocs très lourd en 512 (mémoire vidéo).
 - 20/12/2026 - Yahiito (+Claude) : FlenixRoads, essai avec matières ComfyUI (tools/RoadGen.java les rend raccordables et compose par-dessus ; consignes dans tools/comfy_matieres.md). Planche flenixroads_comfy_essai.png. Les 772 ne sont pas encore générées (accord attendu) ; build/ garde la version précédente.
 - 20/12/2026 - Yahiito (+Claude) : FlenixRoads refait de zéro (l'essai précédent était jugé pâteux) : 772 blocs en 512 (granulats sans couture, variantes incluses, marquages à bords francs, pavés nets) et 4 outils (tools/RoadGen.java, IconGen.java). Planche pilote-autres/planches/flenixroads.png. Dans build/ seulement, pas installé. À surveiller : l'atlas des blocs grossit nettement (mémoire vidéo).
 - 20/12/2026 - Yahiito (+Claude) : bois des portes/trappes MalisisDoors (24, tools/WoodGen.java), ArchitectureCraft ajouté au pack (ciseau, marteau, poulie, lame, établi bois/métal). PersoManager gardé en automatique (meilleur). Dans build/ seulement, ni zippé ni installé, pas testé.
