@@ -153,6 +153,9 @@ class Model:
                     lo = max(0, min(16 - w, min(u[i], u[j])))
                     u[i], u[j] = lo, lo + w
             faces[d] = {"texture": "#" + t, "uv": [round(x, 3) for x in u]}
+            k = {"west": 0, "east": 0, "down": 1, "up": 1, "north": 2, "south": 2}[d]
+            if not rot and (a[k] == 0 if d in ("west", "down", "north") else b[k] == 16):
+                faces[d]["cullface"] = d
         e = {"from": [round(x, 3) for x in a], "to": [round(x, 3) for x in b], "faces": faces}
         if rot:
             e["rotation"] = {"origin": rot[0], "axis": rot[1], "angle": rot[2]}
@@ -161,6 +164,11 @@ class Model:
     def save(self, ref):
         ns, p = split(ref)
         check(self.m, ref)
+        base = load(ref).get("elements", [])
+        # un détail ajouté entièrement noyé dans un volume d'origine conservé ne se voit pas : on le retire
+        keep = [o for o in base if o in self.m["elements"] and not o.get("rotation")]
+        self.m["elements"] = [e for e in self.m["elements"] if e in base or not any(all(
+            o["from"][k] <= e["from"][k] and e["to"][k] <= o["to"][k] for k in range(3)) for o in keep)]
         # une face pleine du modèle d'origine doit le rester, sinon on voit à travers le bloc voisin
         lost = [d for d in DIRS if covered(load(ref), d) and not covered(self.m, d)]
         if lost and not self.open:

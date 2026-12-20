@@ -133,4 +133,11 @@ for z in (1, 4.2, 7.4, 10.6, 13.8):
     m.add(metal, [0, 7, z], [16, 7.3, z + 1.2], skip="down")                    # lamelles du tapis
 m.save(M + "tapis_bagages")
 
+m = bloc("garde_corps"); f = m.mat(0)
+for x in (0, 14.2):
+    m.add(f, [x, 0, 6], [x + 1.8, 0.6, 10])
+    bolts(m, f, [(x + 0.6, 6.3), (x + 0.6, 9.1)], 0.6)
+m.add(f, [0, 16, 7], [16, 16.8, 9])
+m.save(M + "garde_corps")
+
 sheet([(n, [(M + n, (0, 0, 0))]) for n in NOMS], "pilote-autres/planches/lapapeterie_mtr_3d.png")

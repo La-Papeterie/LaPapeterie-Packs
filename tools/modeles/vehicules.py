@@ -41,11 +41,11 @@ r.box([0, 0, 0], [16, 16, 16], "cote", [0, 0, 16, 16], per={"north": ("face", [0
 r.box([3.2, 12.9, -1.4], [14.6, 13.4, 0], "cote", SOMBRE, skip="south")          # pare-soleil des objectifs
 for x in (3.2, 14.1):                                                            # joues
     r.box([x, 7, -0.6], [x + 0.5, 12.9, 0], "cote", SOMBRE, skip="south")
-for x, x2 in ((-0.4, 0.6), (15.4, 16.4)):                                        # cornières
+for x, x2 in ((0.05, 1), (15, 15.95)):                                        # cornières
     r.box([x, 0, -0.4], [x2, 16, 0.6], "cote", SOMBRE)
     r.box([x, 0, 15.4], [x2, 16, 16.4], "cote", SOMBRE)
-r.box([-0.6, 16, -1.6], [16.6, 16.8, 16.6], "cote", GRIS)                        # casquette
-r.box([-0.4, -0.01, -0.4], [16.4, 0.8, 16.4], "cote", SOMBRE, skip="down")       # plinthe
+r.box([0, 16, -1.6], [16, 16.8, 16], "cote", GRIS)                        # casquette
+r.box([0.05, 0, -0.4], [15.95, 0.8, 0], "cote", SOMBRE, skip="down")       # plinthe
 r.box([6, 16.8, 6], [10, 17.6, 10], "cote", JAUNE)
 r.save(V + "radar_fixe")
 
@@ -54,10 +54,10 @@ t = {"particle": V + "prefecture_cote", "face": V + "prefecture_face", "cote": V
 b = Model(t)
 METAL, BLEU, NOIR = [0.4, 4.4, 3, 11], [1, 14.4, 7, 15.6], [4, 5.2, 9, 5.8]
 b.box([0, 0, 0], [16, 16, 16], "cote", [0, 0, 16, 16], per={"north": ("face", [0, 0, 16, 16])})
-b.box([-0.3, 16, -1.2], [16.3, 16.8, 16.3], "cote", BLEU)                        # casquette
-for x, x2 in ((-0.3, 0.5), (15.5, 16.3)):
+b.box([0, 16, -1.2], [16, 16.8, 16], "cote", BLEU)                        # casquette
+for x, x2 in ((0.05, 0.8), (15.2, 15.95)):
     b.box([x, 1, -0.5], [x2, 16, 0], "cote", BLEU, skip="south")
-b.box([-0.3, 0, -0.5], [16.3, 1, 16.3], "cote", BLEU, skip="down")               # plinthe
+b.box([0.05, 0, -0.5], [15.95, 1, 0], "cote", BLEU, skip="down")               # plinthe
 b.box([8.8, 0.9, -1], [14.8, 1.6, 0], "cote", METAL, skip="south")               # tablette du clavier
 b.box([1, 5.6, -0.5], [15, 6.1, 0], "cote", METAL, skip="south")                 # rebord de l'écran
 b.box([1.2, 1.2, -0.6], [7.8, 1.8, 0], "cote", NOIR, skip="south")               # bac à documents

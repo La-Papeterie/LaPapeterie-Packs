@@ -44,8 +44,8 @@ t = load(D + "door_factory")["textures"]
 m = Model({"particle": t["side"], "front": t["front"], "side": t["side"], "top": t["top"]})
 m.box([0, 0, 0], [16, 16, 16], "side", [0, 0, 16, 16], per={"north": ("front", [0, 0, 16, 16])})
 BORD = ("side", [0, 0, 16, 1.5])
-m.add(BORD, [-0.4, 16, -1], [16.4, 17, 16.4])                            # plateau d'établi
-for x in (-0.4, 15.4):
+m.add(BORD, [0, 16, -1], [16, 17, 16])                            # plateau d'établi
+for x in (0.05, 14.95):
     for z in (-0.4, 15.4):
         m.add(BORD, [x, 0, z], [x + 1, 16, z + 1])                       # montants
 m.add(BORD, [0.6, 0, -0.4], [15.4, 1, 0], skip="south")

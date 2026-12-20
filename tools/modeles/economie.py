@@ -66,12 +66,12 @@ t = load(E + "distributeur")["textures"]
 m = Model({"particle": t["side"], "front": t["front"], "side": t["side"], "top": t["top"]})
 alu, bleu, noir = ("side", [0.4, 5, 2, 11]), ("top", [1, 1, 15, 3]), ("side", [3, 9, 13, 9.5])
 m.box([0, 0, 0], [16, 16, 16], "side", [0, 0, 16, 16], per={"north": ("front", [0, 0, 16, 16]), "up": ("top", [0, 0, 16, 16])})
-m.add(bleu, [-0.3, 16, -1.4], [16.3, 17, 16.3])
-for x in (-0.3, 15.5):
+m.add(bleu, [0, 16, -1.4], [16, 17, 16])
+for x in (0.05, 15.15):
     m.add(alu, [x, 0, -1], [x + 0.8, 16, 0], skip="south")
 m.add(alu, [0.5, 4.6, -1], [15.5, 5.2, 0], skip="south")
 m.add(noir, [0.5, 12.8, -0.5], [15.5, 13.3, 0], skip="south")
-m.add(noir, [-0.3, -0.01, -0.3], [16.3, 0.8, 16.3], skip="down")
+m.add(noir, [0.05, 0, -0.3], [15.95, 0.8, 0], skip="down")
 m.save(E + "distributeur")
 
 # monnayeur et TPE : la façade est dessinée par le mod (écran, fentes) : détails sur le dessus, les côtés et le dos

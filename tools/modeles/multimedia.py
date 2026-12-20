@@ -34,23 +34,20 @@ for style in ("", "_industrial", "_light", "_lounge", "_marble", "_marble_black"
         m, bois = bloc("bar_counter%s%s" % (style, forme), 0)
         chrome = m.mat(len(m.m["elements"]) - 1 if not forme else 2 if forme == "_outer" else 3)
         x1 = 13.5 if forme == "_outer" else 14 if forme == "_inner" else 16
-        x0 = 0
-        m.add(chrome, [x0, 3, 0.4], [x1, 3.7, 1.1])
+        d = -2 if forme == "_inner" else 0                                       # façade avancée en z=0
+        m.add(chrome, [0, 3, 0.4 + d], [x1, 3.7, 1.1 + d])
         for x in (1.5, 7.5, min(x1 - 1.5, 13.5)):
-            m.add(chrome, [x, 3.1, 1.1], [x + 0.6, 3.6, 2], skip="south")
+            m.add(chrome, [x, 3.1, 1.1 + d], [x + 0.6, 3.6, 2 + d], skip="south")
         for y in (5.5, 12.6):
-            m.add(bois, [x0, y, 1.6], [x1, y + 0.6, 2], skip="south")
+            m.add(bois, [0, y, 1.6 + d], [x1, y + 0.6, 2 + d], skip="south")
         for x in (0.2, 5.4, 10.6):
-            if x + 0.4 < x1:
-                m.add(bois, [x, 6.1, 1.7], [x + 0.4, 12.6, 2], skip="south")
+            m.add(bois, [x, 6.1, 1.7 + d], [x + 0.4, 12.6, 2 + d], skip="south")
         m.save(M + "bar_counter%s%s" % (style, forme))
 
 m, corps = bloc("box_internet"); ant = m.mat(1)
 pieds(m, ant, 3.3, 12.7, 5.3, 10.7, 0.4)
 for i in range(5):
     m.add(ant, [5 + i * 1.3, 1.6, 4.75], [5.5 + i * 1.3, 2.1, 5], skip="south")
-for x in (4, 11):
-    m.add(ant, [x - 0.15, 10.5, 9.35], [x + 1.15, 11, 10.65])
 fentes(m, ant, 11, 5, 11, 1, 2, 0.9)
 m.save(M + "box_internet")
 
@@ -109,12 +106,18 @@ for x, y, z in ((4.6, 8, 5), (9.6, 8, 4.8), (5, 8, 9.6), (10, 8, 9.2)):         
     m.add(chrome, [x, y, z], [x + 1.6, y + 1.3, z + 1.6], rot=([x + 0.8, y, z + 0.8], "y", 22.5))
 m.save(M + "champagne_bucket")
 
-for n, haut in (("flame_machine", 9), ("co2_jet", None), ("pyro_fountain", None)):
-    m, a = bloc(n); metal = m.mat(1)
-    vis(m, metal, 2.8, 13.2, 2.8, 13.2, 1)
-    for x in (1.8, 13.4):
-        m.add(metal, [x, 2.5, 6], [x + 0.8, 5.5, 10])                            # poignées
-    fentes(m, metal, 13, 5, 11, 2, 3)
+m, a = bloc("flame_machine"); metal = m.mat(1)
+vis(m, metal, 2.8, 13.2, 2.8, 13.2, 1)
+for x in (1.8, 13.4):
+    m.add(metal, [x, 2.5, 6], [x + 0.8, 5.5, 10])                                # poignées
+fentes(m, metal, 13, 5, 11, 2, 3)
+m.save(M + "flame_machine")
+
+for n in ("co2_jet", "pyro_fountain"):                                           # vis sur l'embase
+    m, a = bloc(n)
+    e = m.m["elements"][0]
+    (x0, _, z0), (x1, y, z1) = e["from"], e["to"]
+    vis(m, m.mat(1), x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 0.3, y)
     m.save(M + n)
 
 m, corps = bloc("laser"); metal = m.mat(3)
@@ -140,7 +143,7 @@ m.save(M + "smoke_machine")
 
 m, corps = bloc("strobe"); metal = m.mat(1)
 for a, b in (([2.2, 4.2], [13.8, 4.8]), ([2.2, 11.2], [13.8, 11.8])):
-    m.add(metal, [a[0], 3, a[1]], [b[0], 6.2, b[1]])
+    m.add(metal, [a[0], 3, a[1]], [b[0], 4.2, b[1]])
 vis(m, metal, 2.2, 13.8, 2.2, 13.8, 3)
 m.save(M + "strobe")
 
@@ -148,7 +151,7 @@ m, corps = bloc("sink"); chrome = m.mat(3)
 for x in (2.6, 8.4):
     m.add(chrome, [x + 3.6 if x < 8 else x, 6, 6.6], [x + 4.6 if x < 8 else x + 1, 9, 7], skip="south")
 for a, b in (([2, 7], [14, 7.8]), ([2, 13.2], [14, 14]), ([2, 7.8], [2.8, 13.2]), ([13.2, 7.8], [14, 13.2])):
-    m.add(m.mat(1), [a[0], 15, a[1]], [b[0], 15.6, b[1]])                        # rebord de la vasque
+    m.add(m.mat(1), [a[0], 14, a[1]], [b[0], 14.6, b[1]])                        # rebord de la vasque
 for x in (5.8, 9.4):
     m.add(chrome, [x, 15, 14], [x + 0.8, 16, 15])
 m.save(M + "sink")
@@ -226,6 +229,120 @@ for n in ("tv", "tv_flat", "tv_small", "tv_large", "monitor"):
         y = y0 + h * (0.28 + i * 0.11)
         m.add(metal, [cx - 3, y, z + 0.6], [cx + 3, y + 0.4, z + 0.85], skip="north")
     m.save(M + n)
+
+# --- reste des blocs : boîtiers de scène, mobilier et objets
+def box_de(m, i):
+    e = m.m["elements"][i]
+    return e["from"] + e["to"]
+
+def habille(n, dos=True, h=0.5):
+    """Patins, vis du dessus et ouïes au dos, calés sur le plus gros volume du modèle."""
+    m, mat = bloc(n)
+    e = max(m.m["elements"], key=lambda e: (e["to"][0] - e["from"][0]) * (e["to"][1] - e["from"][1]) * (e["to"][2] - e["from"][2]))
+    mat = (e["faces"].get("up") or next(iter(e["faces"].values())))["texture"][1:], [2, 2, 5, 5]
+    (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+    w = x1 - x0
+    vis(m, mat, x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 0.3, y1)
+    if y0 >= 0.5:
+        for x in (x0, x1 - 1.2):
+            for z in (z0, z1 - 1.2):
+                m.add(mat, [x, y0 - h, z], [x + 1.2, y0, z + 1.2], skip="up")
+    if dos and z1 <= 15.5 and y1 - y0 >= 3:
+        fentes(m, mat, z1, x0 + w * 0.2, x1 - w * 0.2, y0 + 0.8, min(4, int((y1 - y0 - 1) / 1.1)), 1.1)
+    return m, mat, (x0, y0, z0, x1, y1, z1)
+
+def fini(m, n):
+    m.save(M + n)
+
+for n in ("moving_head", "ceiling_laser", "uv_cannon", "confetti_cannon", "stage_monitor", "derby_light",
+          "enceinte_bluetooth", "enceinte_bluetooth_on"):
+    m, mat, (x0, y0, z0, x1, y1, z1) = habille(n)
+    for x in (x0 - 0.4, x1):                                                     # poignées latérales
+        if y1 - y0 >= 3 and x0 >= 0.4 and x1 <= 15.6:
+            m.add(mat, [x, (y0 + y1) / 2 - 1, (z0 + z1) / 2 - 1.5], [x + 0.4, (y0 + y1) / 2 + 1, (z0 + z1) / 2 + 1.5])
+    fini(m, n)
+
+for n in ("computer", "pc_laptop"):                                              # clavier en relief
+    m, mat = bloc(n)
+    plat = min((e for e in m.m["elements"] if e["to"][0] - e["from"][0] > 5 and e["to"][1] <= 3),
+               key=lambda e: e["from"][2], default=None)
+    if plat:
+        (x0, _, z0), (x1, y, z1) = plat["from"], plat["to"]
+        mat = plat["faces"].get("up", next(iter(plat["faces"].values())))["texture"][1:], [2, 2, 3, 3]
+        nx, nz = int((x1 - x0 - 1) / 1), max(1, min(4, int((z1 - z0 - 0.6) / 0.9)))
+        for i in range(nx):
+            for j in range(nz):
+                m.add(mat, [x0 + 0.6 + i, y, z0 + 0.4 + j * 0.9], [x0 + 1.4 + i, y + 0.2, z0 + 1.1 + j * 0.9], skip="down")
+    fini(m, n)
+
+for n in ("pole_shaft",):                                             # bagues de la barre
+    m, mat = bloc(n)
+    x0, y0, z0, x1, y1, z1 = box_de(m, 0)
+    cx, cz, r = (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.3
+    for y in (y0, (y0 + y1) / 2, y1 - 0.6):
+        m.add(mat, [cx - r, y, cz - r], [cx + r, y + 0.6, cz + r])
+    fini(m, n)
+
+m, mat = bloc("pole_top")                                                        # vis de la platine
+x0, y0, z0, x1, y1, z1 = box_de(m, 0)
+for x in (x0 + 0.4, x1 - 1):
+    for z in (z0 + 0.4, z1 - 1):
+        m.add(mat, [x, y0 - 0.3, z], [x + 0.6, y0, z + 0.6], skip="up")
+fini(m, "pole_top")
+
+m, mat = bloc("line_array")                                                      # anneaux d'accroche
+x0, y0, z0, x1, y1, z1 = box_de(m, 0)
+top = max(e["to"][1] for e in m.m["elements"])
+for x in (x0, x1 - 0.8):
+    m.add(mat, [x, top, 7.2], [x + 0.8, min(16, top + 1.5), 8.8])
+fini(m, "line_array")
+
+for n in ("vip_sofa_arm_left", "vip_sofa_arm_right", "vip_sofa_back_left", "vip_sofa_back_right"):   # bourrelets
+    m, mat = bloc(n)
+    e = max(m.m["elements"], key=lambda e: e["to"][1])
+    (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+    mat = e["faces"].get("up", next(iter(e["faces"].values())))["texture"][1:], [2, 2, 14, 6]
+    if y1 <= 16:
+        m.add(mat, [x0 + 0.3, y1, z0 + 0.3], [x1 - 0.3, min(y1 + 0.6, 16.6), z1 - 0.3])
+    for i in range(1, 3):
+        y = y0 + (y1 - y0) * i / 3
+        m.add(mat, [x0 + 0.4, y, z0 - 0.25], [x1 - 0.4, y + 0.4, z0], skip="south")
+    fini(m, n)
+
+m, mat = bloc("champagne_tower")
+for e in list(m.m["elements"]):
+    (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+    if x1 - x0 >= 4 and y1 - y0 >= 1:                                            # rangée de verres sur chaque étage
+        t = e["faces"].get("up", next(iter(e["faces"].values())))["texture"][1:], [2, 2, 4, 4]
+        for i in range(int((x1 - x0) / 2)):
+            for z in (z0 + 0.2, z1 - 1.2):
+                m.add(t, [x0 + 0.5 + i * 2, y1, z], [x0 + 1.5 + i * 2, y1 + 0.9, z + 1], skip="down")
+fini(m, "champagne_tower")
+
+m, mat = bloc("vent_duct")                                                       # brides et rivets
+x0, y0, z0, x1, y1, z1 = box_de(m, 0)
+for y in (y0, y1 - 0.8):
+    m.add(mat, [x0 - 0.4, y, z0 - 0.4], [x1 + 0.4, y + 0.8, z1 + 0.4])
+fini(m, "vent_duct")
+
+m, mat = bloc("wine_rack")
+for y in (0, 5.2, 10.4, 15.4):
+    m.add(mat, [0, y, 8.6], [16, y + 0.6, 9], skip="south")
+fini(m, "wine_rack")
+
+m, mat = bloc("disco_ball")
+x0, y0, z0, x1, y1, z1 = box_de(m, 0)
+m.add(mat, [7.4, y1, 7.4], [8.6, min(16, y1 + 3), 8.6])
+fini(m, "disco_ball")
+
+for n in ("camera_wall", "neon_sign", "neon_logo"):                              # fixations murales
+    m, mat = bloc(n)
+    e = max(m.m["elements"], key=lambda e: e["to"][2])
+    (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+    for x in (x0 + 0.3, x1 - 1.1):
+        for y in (y0 + 0.3, y1 - 1.1):
+            m.add(mat, [x, y, z1], [x + 0.8, y + 0.8, min(16, z1 + 0.6) if z1 < 16 else 16.3], skip="north")
+    fini(m, n)
 
 sheet([(n, [(M + n, (0, 0, 0))]) for n in NOMS if not (n.startswith("bar_counter_") and not n.startswith("bar_counter_marble"))],
       "pilote-autres/planches/multimedia_3d.png")
