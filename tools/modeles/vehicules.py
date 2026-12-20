@@ -7,7 +7,7 @@ from lib import Model, load, sheet
 V = "lapapeterie_vehicules:block/"
 # --------------------------------------------------------------- pompe à essence
 t = {"particle": V + "pompe_cote", "face": V + "pompe_face", "cote": V + "pompe_cote", "dessus": V + "pompe_dessus"}
-p = Model(t, load(V + "pompe_a_essence"))
+p = Model(t, load(V + "pompe_a_essence"), open=True)
 ALU, ROUGE, NOIR = [1, 14.2, 15, 15.8], [1, 0.2, 15, 1.8], [6.3, 6.3, 7.7, 13]   # zones de pompe_cote
 p.box([0.5, 0, 2.5], [15.5, 1, 13.5], "dessus", [0, 0, 16, 1.5])
 p.box([1, 1, 3], [15, 2, 13], "cote", ALU)
@@ -35,40 +35,34 @@ p.save(V + "pompe_a_essence")
 # --------------------------------------------------------------- radar fixe (cabine sur mât)
 t = {"particle": V + "radar_cote", "face": V + "radar_face", "cote": V + "radar_cote"}
 r = Model(t)
-GRIS, SOMBRE, JAUNE = [1, 1, 6, 6], [8.6, 2.2, 9.4, 8.8], [1.2, 11.6, 4.2, 14.8]
-r.box([3, 0, 3], [13, 0.8, 13], "cote", GRIS)
-for x in (3.6, 11.4):                                                            # boulons
-    for z in (3.6, 11.4):
-        r.box([x, 0.8, z], [x + 1, 1.3, z + 1], "cote", SOMBRE, skip="down")
-r.box([5.5, 0.8, 5.5], [10.5, 2, 10.5], "cote", GRIS, skip="down")
-r.box([5.8, 2, 5.8], [10.2, 5, 10.2], "cote", GRIS)
-r.box([5.5, 2.6, 5.5], [10.5, 3.6, 10.5], "cote", JAUNE)
-r.box([2, 5, 3], [14, 15, 13], "cote", [0, 0, 16, 16], per={"north": ("face", [0, 0, 16, 16])})
-r.box([1.5, 15, 2.2], [14.5, 16, 13.5], "cote", SOMBRE)                          # casquette
-for x in (1.5, 14):
-    r.box([x, 5, 2.6], [x + 0.5, 15, 3.4], "cote", SOMBRE)
-r.box([1.5, 4.4, 2.6], [14.5, 5, 3.4], "cote", SOMBRE)
-for x, y in ((3.2, 9.6), (7.2, 9.6)):                                            # pare-soleil des objectifs
-    r.box([x, y + 2.9, 2.2], [x + 3.4, y + 3.3, 3], "cote", SOMBRE, skip="south")
-for x in (1.7, 14):
-    r.box([x, 7, 5], [x + 0.3, 13, 11], "cote", SOMBRE)
-r.box([5, 16, 6], [11, 16.4, 10], "cote", GRIS)
+# bloc opaque dans le mod : le cube reste plein, le relief est ajouté autour
+SOMBRE, JAUNE, GRIS = [8.6, 2.2, 9.4, 8.8], [1.2, 11.6, 4.2, 14.8], [1, 1, 6, 6]
+r.box([0, 0, 0], [16, 16, 16], "cote", [0, 0, 16, 16], per={"north": ("face", [0, 0, 16, 16])})
+for x, y, x2, y2 in ((2, 6.6, 7.6, 12.2), (6.8, 6.6, 12.4, 12.2)):              # bagues et pare-soleil des objectifs
+    r.box([x, y2 - 0.5, -1.2], [x2, y2, 0], "cote", SOMBRE, skip="south")
+    r.box([x, y, -0.5], [x + 0.5, y2 - 0.5, 0], "cote", SOMBRE, skip="south")
+    r.box([x2 - 0.5, y, -0.5], [x2, y2 - 0.5, 0], "cote", SOMBRE, skip="south")
+    r.box([x, y - 0.5, -0.5], [x2, y, 0], "cote", SOMBRE, skip="south")
+for x, x2 in ((-0.4, 0.6), (15.4, 16.4)):                                        # cornières
+    r.box([x, 0, -0.4], [x2, 16, 0.6], "cote", SOMBRE)
+    r.box([x, 0, 15.4], [x2, 16, 16.4], "cote", SOMBRE)
+r.box([-0.6, 16, -1.6], [16.6, 16.8, 16.6], "cote", GRIS)                        # casquette
+r.box([-0.4, -0.01, -0.4], [16.4, 0.8, 16.4], "cote", SOMBRE, skip="down")       # plinthe
+r.box([6, 16.8, 6], [10, 17.6, 10], "cote", JAUNE)
 r.save(V + "radar_fixe")
 
 # --------------------------------------------------------------- borne préfecture
 t = {"particle": V + "prefecture_cote", "face": V + "prefecture_face", "cote": V + "prefecture_cote"}
 b = Model(t)
 METAL, BLEU, NOIR = [0.4, 4.4, 3, 11], [1, 14.4, 7, 15.6], [4, 5.2, 9, 5.8]
-b.box([1, 0, 2], [15, 1, 14], "cote", BLEU)
-b.box([2, 1, 3.5], [14, 4, 13], "cote", [0, 11, 16, 16], skip="down")
-b.box([0, 4, 3], [16, 16, 13], "cote", [0, 0, 16, 12], per={"north": ("face", [0, 0, 16, 16])})
-b.box([0, 16, 2.2], [16, 16.8, 13], "cote", BLEU)                                 # casquette au-dessus de l'écran
-for x in (0, 15.3):
-    b.box([x, 4, 2.2], [x + 0.7, 16, 3], "cote", BLEU)
-b.box([0.7, 3.2, 1.6], [15.3, 4, 3], "cote", METAL)                            # tablette
-b.box([9.8, 2.2, 2.6], [13.8, 3, 3.5], "cote", NOIR)                           # fente à documents
-for y in (6, 7.2, 8.4):
-    b.box([4, y, 13], [12, y + 0.5, 13.25], "cote", NOIR, skip="north")
+b.box([0, 0, 0], [16, 16, 16], "cote", [0, 0, 16, 16], per={"north": ("face", [0, 0, 16, 16])})
+b.box([-0.3, 16, -1.2], [16.3, 16.8, 16.3], "cote", BLEU)                        # casquette
+for x, x2 in ((-0.3, 0.5), (15.5, 16.3)):
+    b.box([x, 1, -0.5], [x2, 16, 0], "cote", BLEU, skip="south")
+b.box([-0.3, 0, -0.5], [16.3, 1, 16.3], "cote", BLEU, skip="down")               # plinthe
+b.box([8.8, 0.9, -1], [14.8, 1.6, 0], "cote", METAL, skip="south")               # tablette du clavier
+b.box([1, 5.6, -0.5], [15, 6.1, 0], "cote", METAL, skip="south")                 # rebord de l'écran
+b.box([1.2, 1.2, -0.6], [7.8, 1.8, 0], "cote", NOIR, skip="south")               # bac à documents
 b.save(V + "borne_prefecture")
 
 sheet([("pompe à essence", [(V + "pompe_a_essence", (0, 0, 0))]), ("radar fixe", [(V + "radar_fixe", (0, 0, 0))]),

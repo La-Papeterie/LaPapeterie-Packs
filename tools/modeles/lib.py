@@ -74,6 +74,15 @@ def check(m, name):
         if r and (r["angle"] not in (-45, -22.5, 0, 22.5, 45) or r["axis"] not in "xyz"):
             raise SystemExit("%s : rotation refusée par 1.20.1 : %s" % (name, r))
 
+def covered(m, d):
+    """La face d du bloc (bord 0 ou 16) est-elle entièrement couverte par le modèle ?"""
+    ax = {"west": 0, "east": 0, "down": 1, "up": 1, "north": 2, "south": 2}[d]
+    edge = 0 if d in ("west", "down", "north") else 16
+    i, j = [k for k in range(3) if k != ax]
+    r = [(e["from"][i], e["to"][i], e["from"][j], e["to"][j]) for e in m["elements"]
+         if not e.get("rotation") and d in e["faces"] and e["from" if edge == 0 else "to"][ax] == edge]
+    return all(any(a <= x / 2 + .25 <= b and c <= y / 2 + .25 <= e for a, b, c, e in r) for x in range(32) for y in range(32))
+
 def rotate(p, origin, axis, angle, rescale):
     i, j = {"x": (1, 2), "y": (2, 0), "z": (0, 1)}[axis]
     a = math.radians(angle)
@@ -102,7 +111,8 @@ def quads(m, tag, offset=(0, 0, 0)):
 
 class Model:
     """Construction d'un modèle : les UV sont calculés d'après la position et ramenés dans 0..16."""
-    def __init__(self, textures, base=None):
+    def __init__(self, textures, base=None, open=False):
+        self.open = open                                   # True : le bloc est déclaré noOcclusion dans le mod
         self.m = {"parent": "minecraft:block/block", "textures": textures, "elements": []}
         if base and base.get("display"):
             self.m["display"] = base["display"]
@@ -128,6 +138,10 @@ class Model:
     def save(self, ref):
         ns, p = split(ref)
         check(self.m, ref)
+        # une face pleine du modèle d'origine doit le rester, sinon on voit à travers le bloc voisin
+        lost = [d for d in DIRS if covered(load(ref), d) and not covered(self.m, d)]
+        if lost and not self.open:
+            raise SystemExit("%s : faces pleines perdues %s (bloc opaque ?)" % (ref, lost))
         f = "%s/%s/models/%s.json" % (PACK, ns, p)
         os.makedirs(os.path.dirname(f), exist_ok=True)
         json.dump(self.m, open(f, "w", encoding="utf-8"), separators=(",", ":"))
