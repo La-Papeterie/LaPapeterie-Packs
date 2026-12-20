@@ -70,7 +70,7 @@ public class Rendu {
                 double z = l0 * a[2] + l1 * b[2] + l2 * c[2];
                 if (z >= zb[y * W + x]) continue;
                 double u = (l0 * a[3] + l1 * b[3] + l2 * c[3]) / 16, v = (l0 * a[4] + l1 * b[4] + l2 * c[4]) / 16;
-                int col = t.getRGB(clamp((int) (u * t.getWidth()), t.getWidth()), clamp((int) (v * t.getWidth()), t.getHeight()));
+                int col = t.getRGB(clamp((int) (u * t.getWidth()), t.getWidth()), clamp((int) (v * (t.getHeight() % t.getWidth() == 0 && t.getHeight() / t.getWidth() > 2 ? t.getWidth() : t.getHeight())), t.getHeight()));
                 if (col >>> 24 < 100) continue;
                 zb[y * W + x] = z;
                 px[y * W + x] = (int) ((col >> 16 & 255) * shade) << 16 | (int) ((col >> 8 & 255) * shade) << 8 | (int) ((col & 255) * shade);

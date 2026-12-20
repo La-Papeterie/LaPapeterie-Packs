@@ -2,7 +2,7 @@ import javax.imageio.ImageIO; import java.awt.*; import java.awt.image.BufferedI
 /** Une mosaïque par pack : toutes les icônes d'items, rangées par mod. args: sortieDir cell cols */
 public class Mosaic {
   static final String[] P={"Low 32x32","High 128x128","Very High 256x256","Ultra 512x512","Réaliste"};
-  static final String[] T={"Low 32x32","High 128x128","Very High 256x256","Ultra 512x512","Réaliste 512x512"};
+  static final String[] T={"Low 32x32","High 128x128","Very High 256x256","Ultra 512x512","Réaliste"};
   public static void main(String[] a) throws Exception {
     int cell=Integer.parseInt(a[1]), cols=Integer.parseInt(a[2]); File outDir=new File(a[0]); outDir.mkdirs();
     File ref=new File("items-nouveaux/La Papeterie - Ultra 512x512/assets"); File[] nss=ref.listFiles(File::isDirectory); Arrays.sort(nss);

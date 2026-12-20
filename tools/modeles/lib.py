@@ -1,7 +1,7 @@
 """Modèles 3D du pack Réaliste : chargement fidèle des modèles JSON, aide à la construction, contrôle 1.20.1, planches."""
 import copy, glob, json, math, os, subprocess
 
-PACK = r"build\La Papeterie - Réaliste 512x512\assets"
+PACK = r"build\La Papeterie - Réaliste\assets"
 JDK = r"C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot\bin"
 MODS = {}
 for base in ("src/main/resources/assets", "fabric/src/main/resources/assets"):

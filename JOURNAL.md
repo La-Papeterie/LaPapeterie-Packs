@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : v1.4.0. Réaliste 512x512 fusionné dans « La Papeterie - Réaliste » (effets LabPBR recalculés sur les nouvelles textures, 2630 cartes) ; doublon supprimé de build/. Téléphone en main refait (tools/IphoneCoins.java, iphone3d.py). Barres retirées : dos des télés, porte-serviette du lavabo, borne à tickets, dossier du siège de cinéma, caisse du casino ; casier à vin recadré (tools/barres.py, sans_barres.py). Cadres des meubles et comptoirs gardés. Pas testé en jeu, rien installé. À tester en premier : atlas/mémoire avec les cartes (zip 970 Mo).
 - 20/12/2026 - Yahiito (+Claude) : release v1.3.0 (Réaliste 512x512 des mods + Réaliste PBR 512 vanilla, 79 textures ComfyUI, 195 restantes). Pas testé en jeu. À corriger : téléphone en main, barres au milieu de certains modèles 3D.
 - 20/12/2026 - Yahiito (+Claude) : Blockbench MCP branché (JSON du pack vérifiés dedans). Faces superposées qui scintillaient corrigées dans 31 modèles (tools/scintillement.py corriger, à relancer après les scripts de tools/modeles). Pas testé en jeu, rien installé.
 - 20/12/2026 - Yahiito (+Claude) : raccords contrôlés en 3x3 (tools/Raccords.java). Marquages en diagonale : décrochage à chaque bloc corrigé (RoadGen.lines). Velours, grille, miroirs, alu des structures sans motif visible. Pas testé en jeu, rien installé. Blockbench ouvert mais serveur MCP non démarré.

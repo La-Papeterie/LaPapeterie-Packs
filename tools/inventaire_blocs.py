@@ -1,6 +1,6 @@
 """Inventaire des blocs des mods La Papeterie : forme des modèles et état dans le pack. Usage : python tools/inventaire_blocs.py"""
 import json, os, re, glob, collections
-PACK = r"build\La Papeterie - Réaliste 512x512\assets"
+PACK = r"build\La Papeterie - Réaliste\assets"
 roots = {}
 for repo in glob.glob("../Repos/LaPapeterie-*-main"):
     for base in ("src/main/resources/assets", "fabric/src/main/resources/assets", "src/generated/resources/assets"):

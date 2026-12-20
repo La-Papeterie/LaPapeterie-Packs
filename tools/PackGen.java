@@ -60,6 +60,8 @@ public class PackGen {
         for (Level lv : LEVELS) {
             if (!want.isEmpty() && !want.contains(lv.key)) continue;
             Path dir = out.resolve(lv.name);
+            // Le pack Réaliste porte désormais le travail des autres outils (modèles, retouches) : on ne l'efface pas sans demande.
+            if (lv.key.equals("realiste") && !want.contains("realiste") && Files.exists(dir)) { System.out.println("Réaliste conservé (demander « realiste » pour le refaire)"); continue; }
             deleteTree(dir);
             AtomicInteger n = new AtomicInteger(), skipped = new AtomicInteger(), fails = new AtomicInteger();
             for (Mod m : mods) {

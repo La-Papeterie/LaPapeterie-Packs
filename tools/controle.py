@@ -39,7 +39,7 @@ src = open('tools/modeles/Rendu.java', encoding='utf-8').read().replace('static 
 src = src.replace('view < 2; view++', 'view < 3; view++')
 src = src.replace('int ox = (q[0].equals("A") ? 0 : C * 2 + 20) + view * C, oy = b * C;', 'int ox = view * C + (b % 2) * (C * 3 + 20), oy = (b / 2) * C;')
 src = src.replace('view == 0 ? new double[]{1, -0.65, 1.25} : new double[]{-1, -0.65, -1.25}',
-                  'view == 0 ? new double[]{0.001, -0.001, 1} : view == 1 ? new double[]{1, -0.65, 1.25} : new double[]{0.001, -1, 0.02}')
+                  'view == 0 ? new double[]{0.001, -0.3, 1} : view == 1 ? new double[]{1, -0.65, 1.25} : new double[]{0.001, -1, 0.02}')
 src = src.replace('new BufferedImage(C * 4 + 20, C * blocks.size(), 1)', 'new BufferedImage(C * 6 + 20, C * ((blocks.size() + 1) / 2), 1)')
 src = src.replace('g.drawString(titles.get(b) + " : avant", 6, b * C + 14);\n            g.drawString("après", C * 2 + 26, b * C + 14);',
                   'g.drawString(titles.get(b), 6 + (b % 2) * (C * 3 + 20), (b / 2) * C + 14);')

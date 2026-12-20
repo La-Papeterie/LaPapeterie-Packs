@@ -6,7 +6,7 @@ import json, os, re, shutil, subprocess, sys, time, urllib.request
 HOST = "http://127.0.0.1:8188"
 COMFY = os.path.expandvars(r"%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI")
 JDK = r"C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot\bin"
-PACK = r"build\La Papeterie - Réaliste 512x512\assets"
+PACK = r"build\La Papeterie - Réaliste\assets"
 CLS = "tools/out_retouche"
 PROMPT = ("Turn this flat game texture into a photorealistic texture of the same real object, seen perfectly straight on: "
           "{mat}, fine surface detail, soft even studio light. Keep exactly the same layout, shapes, positions, colours "

@@ -47,7 +47,7 @@ for x in (3.3, 5.6, 10, 12.3):
 gold("linteau", [0.3, 15.4, 13.6], [15.7, 16, 14.8])
 
 model = {"parent": "minecraft:block/block", "textures": TEX, "elements": els}
-out = r"build\La Papeterie - Réaliste 512x512\assets\lapapeterie_casino\models\block"
+out = r"build\La Papeterie - Réaliste\assets\lapapeterie_casino\models\block"
 os.makedirs(out, exist_ok=True)
 json.dump(model, open(os.path.join(out, "caisse_casino.json"), "w"), indent=1)
 def faces(m):

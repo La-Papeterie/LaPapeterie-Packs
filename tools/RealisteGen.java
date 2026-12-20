@@ -122,7 +122,7 @@ public class RealisteGen {
                 System.err.println("ECHEC " + p + " : " + e);
             }
         });
-        Files.writeString(out.resolve("pack.mcmeta"), "{\n  \"pack\": {\n    \"pack_format\": 15,\n    \"description\": \"La Papeterie - Réaliste : normales, reflets et lumières (LabPBR) des mods La Papeterie\"\n  }\n}\n");
+        Files.writeString(out.resolve("pack.mcmeta"), "{\n  \"pack\": {\n    \"pack_format\": 15,\n    \"description\": \"La Papeterie - Réaliste : textures et modèles 3D 512x512 des mods, avec effets LabPBR (Iris)\"\n  }\n}\n");
         BufferedImage icon = new BufferedImage(128, 128, BufferedImage.TYPE_INT_ARGB);
         var g = icon.createGraphics();
         g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(0x101820), 128, 128, new java.awt.Color(0xFFB347)));
