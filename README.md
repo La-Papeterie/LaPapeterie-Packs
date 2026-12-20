@@ -15,6 +15,10 @@ Un seul pack de définition à la fois (Low, High, Very High, Ultra **ou** Réal
 
 Le shader se pose dans `shaderpacks/` (dézippé ou en .zip) et s'active dans Iris. Il n'a pas d'ombres portées (pas de shadow map) : ciel, soleil, lumière des blocs et émission sont calculés d'après les cartes du pack Réaliste.
 
+## Version 1.3.0
+
+Deux fichiers dans la release : « La Papeterie - Réaliste 512x512 » (mods : textures, vêtements, modèles 3D) et « Réaliste PBR 512 » (blocs Minecraft, 79 refaits en photos, le reste en cours). Activer les deux, celui des mods au-dessus. Connus : téléphone en main, barres sur certains modèles.
+
 ## Version 1.2.0
 
 Icônes d'items de tous les mods refaites pour chaque pack (Low, High, Very High, Ultra, Réaliste). Les AirPods portés dans les oreilles sont intégrés au mod Multimédia (identiques pour tous).

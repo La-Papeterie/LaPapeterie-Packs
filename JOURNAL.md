@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : release v1.3.0 (Réaliste 512x512 des mods + Réaliste PBR 512 vanilla, 79 textures ComfyUI, 195 restantes). Pas testé en jeu. À corriger : téléphone en main, barres au milieu de certains modèles 3D.
 - 20/12/2026 - Yahiito (+Claude) : Blockbench MCP branché (JSON du pack vérifiés dedans). Faces superposées qui scintillaient corrigées dans 31 modèles (tools/scintillement.py corriger, à relancer après les scripts de tools/modeles). Pas testé en jeu, rien installé.
 - 20/12/2026 - Yahiito (+Claude) : raccords contrôlés en 3x3 (tools/Raccords.java). Marquages en diagonale : décrochage à chaque bloc corrigé (RoadGen.lines). Velours, grille, miroirs, alu des structures sans motif visible. Pas testé en jeu, rien installé. Blockbench ouvert mais serveur MCP non démarré.
 - 20/12/2026 - Yahiito (+Claude) : revue du pack (182 formes en face/biais/dessus, tools/controle.py). Refaits : métal sombre des gares (aspect roche), chrome et miroirs (bande en biais), cuir noir (points blancs), gaine (rayures + scintillement) : tools/FinitionGen.java, à lancer après les autres générateurs. Meubles PersoManager 512 et radar (tools/comfy_meubles.py). JSON ouvrables dans Blockbench ; son MCP ne répondait pas. Electricity, airpods, trains/avion MTR, portes OBJ non revus. Pas testé en jeu, rien installé.
