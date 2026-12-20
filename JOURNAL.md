@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : modèles 3D MalisisDoors (rideaux plissés, sonnette, atelier de portes) ; sonnette : texture d'avant ComfyUI remise. Dans build/ seulement, pas testé en jeu.
 - 20/12/2026 - Yahiito (+Claude) : modèles 3D détaillés dans le pack pour les blocs Économie (tools/modeles/economie.py). Dans build/ seulement, pas testé en jeu.
 - 20/12/2026 - Yahiito (+Claude) : modèles 3D détaillés dans le pack pour les blocs Véhicules (tools/modeles/ : bibliothèque, rendu de contrôle, vehicules.py). Hitbox inchangées. Dans build/ seulement, pas testé en jeu.
 - 20/12/2026 - Yahiito (+Claude) : texture des cheveux 3D PersoManager refaite (mèches ComfyUI, tools/CheveuxGen.java, hair.png 1024). Barbe, sourcils et cheveux peints sur le crâne sont dessinés par le code du mod : non modifiés. Ni installé ni testé en jeu.

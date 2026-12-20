@@ -57,6 +57,13 @@ def texture(m, name):
         name = m["textures"].get(name[1:], "?")
         seen += 1
     f = find(name, "textures", "png")
+    if not f and name == "minecraft:block/iron_block":          # vanilla : gris uni pour le rendu seulement
+        import struct, zlib
+        chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+        f = "tools/out_retouche/fer.png"
+        os.makedirs("tools/out_retouche", exist_ok=True)
+        open(f, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+                            + chunk(b"IDAT", zlib.compress(b"\x00\xb4\xb8\xbc")) + chunk(b"IEND", b""))
     if not f:
         raise SystemExit("texture introuvable : " + name)
     return f
