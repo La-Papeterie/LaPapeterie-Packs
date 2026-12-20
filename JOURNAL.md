@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : FlenixRoads refait de zéro (l'essai précédent était jugé pâteux) : 772 blocs en 512 (granulats sans couture, variantes incluses, marquages à bords francs, pavés nets) et 4 outils (tools/RoadGen.java, IconGen.java). Planche pilote-autres/planches/flenixroads.png. Dans build/ seulement, pas installé. À surveiller : l'atlas des blocs grossit nettement (mémoire vidéo).
 - 20/12/2026 - Yahiito (+Claude) : bois des portes/trappes MalisisDoors (24, tools/WoodGen.java), ArchitectureCraft ajouté au pack (ciseau, marteau, poulie, lame, établi bois/métal). PersoManager gardé en automatique (meilleur). Dans build/ seulement, ni zippé ni installé, pas testé.
 - 20/12/2026 - Yahiito (+Claude) : FlenixRoads, 346 marquages (lignes, pictogrammes, lettres) redessinés sans escaliers, peinture grainée et usée (tools/RoadGen.java). Asphalte, pavés, fissures gardés. Blocs MTR/Véhicules/Économie/Casino gardés (déjà propres). Dans build/ seulement, pas testé en jeu (vérifier la continuité des lignes entre blocs).
 - 20/12/2026 - Yahiito (+Claude) : Multimédia, 24 bouteilles (étiquettes lisibles, verre, capsule) et micro redessinés (tools/BottleGen.java). Gardés en automatique car corrects : écrans, appareils de scène, verres, personnages, images du téléphone. Dans build/ seulement, ni zippé ni installé, pas testé.

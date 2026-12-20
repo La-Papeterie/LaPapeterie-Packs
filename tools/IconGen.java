@@ -253,6 +253,64 @@ public class IconGen extends ToolGen {
         return cv.render(true);
     }
 
+    // FlenixRoads : outils de voirie
+    static BufferedImage wrench() {
+        Canvas cv = new Canvas();
+        cv.shape(poly(new double[]{214, 340, 380, 268}, new double[]{150, 150, 400, 400}), round(22, 16), 4, 0xA8161A, 0.55);
+        box(cv, 160, 82, 290, 118, 34, 12, 0xA8161A, 0.55, 34);
+        box(cv, 70, 84, 120, 112, 24, 14, 0x1D1E22, 0.4, 30);
+        box(cv, 32, 106, 52, 62, 8, 10, 0xC4C8CF, 0.95, 18);
+        box(cv, 258, 376, 188, 78, 16, 16, 0x1D1E22, 0.4, 24);
+        box(cv, 232, 228, 34, 72, 14, 30, 0x17181B, 0.3, 14);
+        for (int k = 0; k < 5; k++) cv.groove(capsule(92 + k * 18, 100, 92 + k * 18, 180, 3), 5, 2.5, 0x08080A);
+        box(cv, 300, 124, 110, 34, 8, 40, 0xE8E8EA, 0.6, 5);
+        grain(cv, 0.8, 0.05, 0.2);
+        return cv.render(true);
+    }
+
+    static BufferedImage drill() {
+        Canvas cv = new Canvas();
+        line(cv, 256, 270, 256, 486, 15, 0, 0x34363C, 0.8);
+        cv.shape(poly(new double[]{238, 274, 256}, new double[]{476, 476, 510}), round(8, 7), 4, 0x8D929B, 0.95);
+        line(cv, 60, 66, 452, 66, 17, 6, 0x24262B, 0.5);
+        line(cv, 40, 66, 126, 66, 23, 12, 0x101114, 0.25);
+        line(cv, 386, 66, 472, 66, 23, 12, 0x101114, 0.25);
+        line(cv, 214, 24, 298, 24, 10, 8, 0x4A4D55, 0.8); line(cv, 214, 24, 214, 70, 10, 8, 0x4A4D55, 0.8); line(cv, 298, 24, 298, 70, 10, 8, 0x4A4D55, 0.8);
+        box(cv, 206, 60, 100, 78, 14, 16, 0x3A3D44, 0.6, 28);
+        box(cv, 196, 130, 120, 112, 24, 18, 0xF2BE0C, 0.6, 46);
+        box(cv, 206, 236, 100, 56, 12, 16, 0x1B1C20, 0.4, 26);
+        box(cv, 222, 290, 68, 22, 5, 14, 0xC4C8CF, 0.95, 10);
+        for (int k = 0; k < 3; k++) cv.groove(capsule(216, 158 + k * 28, 296, 158 + k * 28, 3), 5, 2.5, 0x9A7400);
+        grain(cv, 0.8, 0.05, 0.2);
+        return cv.render(true);
+    }
+
+    static BufferedImage cutter() {
+        Canvas cv = new Canvas();
+        line(cv, 28, 484, 290, 222, 24, 4, 0x17181C, 0.35);
+        for (int k = 0; k < 7; k++) { double x = 40 + k * 17, y = 472 - k * 17; cv.groove(capsule(x - 16, y - 16, x + 16, y + 16, 2.5), 5, 2.5, 0x050506); }
+        line(cv, 268, 244, 312, 200, 30, 10, 0xA4A9B2, 0.9);
+        cv.shape(poly(new double[]{290, 290, 408, 508, 508, 392}, new double[]{222, 130, 8, 8, 108, 222}), round(12, 9), 12, 0x565A63, 0.85);
+        cv.groove(capsule(312, 134, 414, 30, 3), 4, 3, 0x2C2F35);
+        line(cv, 394, 216, 502, 108, 5, 24, 0xE1E5EC, 1);
+        cv.shape(circle(352, 168, 14), dome(14, 10), 26, 0xC4C8CF, 1);
+        grain(cv, 1.2, 0.07, 0.35);
+        return cv.render(true);
+    }
+
+    static BufferedImage fragments() {
+        Canvas cv = new Canvas();
+        double[][] c = {{214, 72, 34}, {356, 108, 42}, {108, 186, 38}, {478, 196, 36}, {50, 276, 34}, {292, 270, 46}, {172, 368, 40}, {452, 376, 44}, {332, 452, 38}};
+        for (int i = 0; i < c.length; i++) {
+            int n = 6 + i % 3;
+            double[] xs = new double[n], ys = new double[n];
+            for (int k = 0; k < n; k++) { double a = k * 2 * Math.PI / n + i, r = c[i][2] * (0.62 + 0.5 * hash(i * 17 + k, 3)); xs[k] = c[i][0] + r * Math.cos(a); ys[k] = c[i][1] + r * Math.sin(a) * 0.82; }
+            cv.shape(poly(xs, ys), round(18, 14), 2, i % 2 == 0 ? 0x55575C : 0x686A70, 0.4);
+        }
+        grain(cv, 3.5, 0.28, 0.1);
+        return cv.render(true);
+    }
+
     static void save(BufferedImage i, String mod, String name, String out) throws Exception {
         File d = new File(out, mod); d.mkdirs();
         ImageIO.write(i, "png", new File(d, name + ".png"));
@@ -276,6 +334,10 @@ public class IconGen extends ToolGen {
         save(hammer(), "arch", "hammer", o);
         save(pulley(), "arch", "large_pulley", o);
         save(sawblade(), "arch", "sawblade", o);
+        save(wrench(), "flenix", "impact_wrench", o);
+        save(drill(), "flenix", "pneumatic_drill", o);
+        save(cutter(), "flenix", "tarmac_cutter", o);
+        save(fragments(), "flenix", "tarmac_fragments", o);
         System.out.println("ok");
     }
 }
