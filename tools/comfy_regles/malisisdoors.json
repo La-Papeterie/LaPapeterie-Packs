@@ -1,0 +1,3 @@
+[{"re":"forcefield|curtain|^gui/|garage_door_roller_inside|_side\\.png$|_frame","skip":true},
+ {"re":"block/","chroma":true,"mat":"real door: natural wood grain or painted and brushed metal, hinges, glass"},
+ {"re":"item/","chroma":true,"mat":"real object: wood, metal, glass, plastic"}]
