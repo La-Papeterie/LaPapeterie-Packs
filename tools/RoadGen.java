@@ -149,21 +149,40 @@ public class RoadGen {
         String m = base.contains("dried") ? "terre" : base.contains("muddy") ? "sable"
                 : base.contains("concrete") || base.contains("pale") ? "beton"
                 : base.startsWith("sidewalk") || base.equals("streetblocks14") ? "granit" : "asphalte";
-        double gain = m.equals("asphalte") ? (lum(avg) > 150 ? 0.35 : base.contains("light") ? 1.0 : 0.75) : m.equals("terre") ? 1.0 : 0.8;
+        double gain = m.equals("asphalte") ? (lum(avg) > 150 ? 0.35 : base.contains("light") ? 1.0 : 0.75) : m.equals("terre") ? 1.0 : base.contains("muddy") ? 0.45 : 0.8;
         float[] v = mat(m, variant);
         int[] o = new int[N * N];
         for (int k = 0; k < N * N; k++) o[k] = tint(avg, 1 + (v[k] - 1) * gain);
-        if (base.contains("muddy") && !base.contains("dried")) puddles(o, src, avg);
+        if (base.contains("muddy") && !base.contains("dried")) puddles(o, variant);
         return image(o);
     }
 
-    static void puddles(int[] o, BufferedImage src, int avg) {
+    /** Boue humide : flaques lisses et luisantes, propres à chaque variante à l'intérieur du bloc. */
+    static void puddles(int[] o, int variant) {
         for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
-            int p = src.getRGB(x * src.getWidth() / N, y * src.getHeight() / N);
-            if (lum(p) > lum(0xFF000000 | avg) * 0.72) continue;
+            double edge = Math.min(Math.min(x, N - 1 - x), Math.min(y, N - 1 - y)) / 80.0;
+            double n = water(x, y, 0);
+            if (variant > 0) n += (water(x, y, variant) - n) * Math.min(1, edge);
+            double w = Math.max(0, Math.min(1, (n - 0.56) * 22));
+            if (w <= 0) continue;
             int k = y * N + x, q = o[k];
-            o[k] = argb(255, (q >> 16 & 255) * 0.55, (q >> 8 & 255) * 0.55, (q & 255) * 0.60);
+            double shine = Math.max(0, 1 - Math.abs(n - 0.575) * 70) * 34;           // liseré brillant au bord
+            double r = 40, g = 27, b = 17;
+            o[k] = argb(255, (q >> 16 & 255) * (1 - w * 0.85) + r * w * 0.85 + shine, (q >> 8 & 255) * (1 - w * 0.85) + g * w * 0.85 + shine, (q & 255) * (1 - w * 0.85) + b * w * 0.85 + shine);
         }
+    }
+    static double water(int x, int y, int seed) {
+        double v = 0, a = 0.67;
+        for (int cells : new int[]{4, 9}) {
+            double fx = x * cells / (double) N, fy = y * cells / (double) N;
+            int i = (int) fx, j = (int) fy;
+            double tx = fx - i, ty = fy - j;
+            tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+            int i1 = (i + 1) % cells, j1 = (j + 1) % cells, s = seed * 31 + cells;
+            v += a * ((rnd(i, j, s) * (1 - tx) + rnd(i1, j, s) * tx) * (1 - ty) + (rnd(i, j1, s) * (1 - tx) + rnd(i1, j1, s) * tx) * ty);
+            a = 0.33;
+        }
+        return v;
     }
 
     static BufferedImage pavers(String base, BufferedImage s, double th, int seed, int variant) {
