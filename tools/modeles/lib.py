@@ -66,7 +66,7 @@ CORNERS = {"north": "110 010 000 100", "south": "011 111 101 001", "west": "010 
 SHADE = {"up": 1.0, "down": 0.55, "north": 0.85, "south": 0.85, "west": 0.65, "east": 0.65}
 
 def check(m, name):
-    for e in m["elements"]:
+    for e in m.get("elements", []):
         for v in e["from"] + e["to"]:
             if not -16 <= v <= 32:
                 raise SystemExit("%s : coordonnée hors [-16,32] : %s" % (name, v))
@@ -79,7 +79,7 @@ def covered(m, d):
     ax = {"west": 0, "east": 0, "down": 1, "up": 1, "north": 2, "south": 2}[d]
     edge = 0 if d in ("west", "down", "north") else 16
     i, j = [k for k in range(3) if k != ax]
-    r = [(e["from"][i], e["to"][i], e["from"][j], e["to"][j]) for e in m["elements"]
+    r = [(e["from"][i], e["to"][i], e["from"][j], e["to"][j]) for e in m.get("elements", [])
          if not e.get("rotation") and d in e["faces"] and e["from" if edge == 0 else "to"][ax] == edge]
     return all(any(a <= x / 2 + .25 <= b and c <= y / 2 + .25 <= e for a, b, c, e in r) for x in range(32) for y in range(32))
 
@@ -94,7 +94,7 @@ def rotate(p, origin, axis, angle, rescale):
     return q
 
 def quads(m, tag, offset=(0, 0, 0)):
-    for e in m["elements"]:
+    for e in m.get("elements", []):
         a, b, r = e["from"], e["to"], e.get("rotation")
         for d, f in e["faces"].items():
             uv = f.get("uv") or auto_uv(d, a, b)
@@ -116,6 +116,23 @@ class Model:
         self.m = {"parent": "minecraft:block/block", "textures": textures, "elements": []}
         if base and base.get("display"):
             self.m["display"] = base["display"]
+
+    @classmethod
+    def extend(cls, ref, open=False):
+        """Part du modèle du mod : on ajoute des détails par-dessus, rien n'est déplacé."""
+        m = load(ref)
+        o = cls(dict(m["textures"]), m, open)
+        o.m["elements"] = copy.deepcopy(m["elements"])
+        return o
+
+    def mat(self, name, face="north"):
+        """(texture, uv) de la face d'un élément d'origine, pour réutiliser sa matière."""
+        e = next(e for e in self.m["elements"] if e.get("name") == name)
+        f = e["faces"].get(face) or next(iter(e["faces"].values()))
+        return f["texture"][1:], f.get("uv") or auto_uv(face, e["from"], e["to"])
+
+    def add(self, mat, a, b, skip="", rot=None):
+        self.box(a, b, mat[0], mat[1], skip=skip, rot=rot)
 
     def box(self, a, b, tex, uv=None, per=None, skip="", rot=None, turn=None):
         faces = {}
@@ -156,7 +173,7 @@ def sheet(refs, out):
                 m = load(ref, orig)
                 check(m, ref)
                 lines += list(quads(m, tag, off))
-            print("%-28s %3d -> %3d éléments" % (title, len(load(ref)["elements"]), len(load(ref, False)["elements"])))
+            print("%-28s %3d -> %3d éléments" % (title, len(load(ref).get("elements", [])), len(load(ref, False).get("elements", []))))
     os.makedirs("tools/out_retouche", exist_ok=True)
     open("tools/out_retouche/rendu.txt", "w", encoding="utf-8").write("\n".join(lines))
     subprocess.run([os.path.join(JDK, "javac"), "-encoding", "UTF-8", "-d", "tools/out_retouche", "tools/modeles/Rendu.java"], check=True)
