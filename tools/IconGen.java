@@ -194,6 +194,65 @@ public class IconGen extends ToolGen {
         return cv.render(true);
     }
 
+    // ArchitectureCraft : même emprise que les originaux 32x32 (x16)
+    static BufferedImage chisel() {
+        Canvas cv = new Canvas();
+        cv.shape(poly(new double[]{38, 92, 288, 244}, new double[]{92, 40, 236, 282}), round(16, 10), 6, STEEL, 0.95);
+        line(cv, 70, 76, 248, 254, 5, 20, 0xE9ECF2, 1);
+        line(cv, 262, 262, 290, 290, 40, 12, 0x8D929B, 0.9);
+        line(cv, 300, 300, 440, 440, 40, 8, 0xA9560C, 0.35);
+        for (int k = -1; k <= 1; k++) cv.groove(capsule(306 + k * 20, 306 - k * 20, 430 + k * 20, 430 - k * 20, 2), 3, 2, 0x6E3404);
+        cv.shape(circle(440, 440, 40), dome(40, 18), 14, 0x8A4408, 0.4);
+        grain(cv, 1.2, 0.06, 0.4);
+        return cv.render(true);
+    }
+
+    static BufferedImage hammer() {
+        Canvas cv = new Canvas();
+        line(cv, 222, 150, 222, 480, 38, 0, 0xB05E10, 0.35);
+        for (int k = -1; k <= 1; k++) cv.groove(capsule(222 + k * 18, 170, 222 + k * 18, 470, 2), 3, 2, 0x7A3D06);
+        box(cv, 12, 18, 96, 108, 12, 10, STEEL, 0.95, 24);
+        box(cv, 96, 36, 70, 72, 6, 8, 0x7E838C, 0.8, 16);
+        box(cv, 148, 14, 210, 116, 18, 14, STEEL, 0.95, 30);
+        cv.shape(poly(new double[]{340, 438, 500, 505, 470, 420, 340}, new double[]{20, 48, 130, 210, 190, 128, 124}), round(22, 16), 14, 0xA4A9B2, 0.95);
+        cv.shape(circle(222, 72, 20), dome(20, 8), 44, 0x5E636C, 0.8);
+        grain(cv, 1.2, 0.06, 0.4);
+        return cv.render(true);
+    }
+
+    static BufferedImage pulley() {
+        Canvas cv = new Canvas();
+        cv.shape(circle(256, 256, 184), round(28, 20), 0, 0x8A4608, 0.5);
+        cv.shape((x, y) -> Math.abs(Math.hypot(x - 256, y - 256) - 150) - 22, round(18, 14), 20, 0x9C520C, 0.55);
+        cv.groove((x, y) -> Math.abs(Math.hypot(x - 256, y - 256) - 176) - 4, 8, 4, 0x4A2402);
+        for (int k = 0; k < 4; k++) paint(cv, circle(256 + 74 * Math.cos(k * Math.PI / 2 + Math.PI / 4), 256 + 74 * Math.sin(k * Math.PI / 2 + Math.PI / 4), 38), 0xF07D08, 0.4, 1);
+        cv.shape(circle(256, 256, 56), round(20, 14), 30, 0x767B84, 0.9);
+        cv.shape(circle(256, 256, 20), dome(20, 10), 52, 0x2A2C31, 0.6);
+        grain(cv, 1.2, 0.07, 0.4);
+        return cv.render(true);
+    }
+
+    static BufferedImage sawblade() {
+        Canvas cv = new Canvas();
+        int n = 12;
+        double[] xs = new double[n * 3], ys = new double[n * 3];
+        for (int i = 0; i < n; i++) {
+            double[][] t = {{0, 148}, {0.15, 200}, {0.75, 156}};
+            for (int j = 0; j < 3; j++) { double an = (i + t[j][0]) * 2 * Math.PI / n; xs[i * 3 + j] = 256 + t[j][1] * Math.cos(an); ys[i * 3 + j] = 256 + t[j][1] * Math.sin(an); }
+        }
+        cv.shape(poly(xs, ys), round(8, 7), 0, 0xC9CDD4, 0.95);
+        cv.groove((x, y) -> Math.abs(Math.hypot(x - 256, y - 256) - 108) - 2, 3, 2, 0x8A8F98);
+        cv.shape(circle(256, 256, 52), round(8, 8), 8, 0xA9AEB6, 0.9);
+        cv.shape(rrect(256, 256, 40, 40, 4), round(4, 3), 18, 0x3A3D44, 0.4);
+        grain(cv, 1.0, 0.04, 0.4);
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {          // brossage circulaire
+            int i = y * N + x; double d = Math.hypot(x - 256, y - 256), a = Math.atan2(y - 256, x - 256);
+            double k = 1 + 0.16 * Math.cos(2 * a + 1.2) + (vnoise(d / 1.8, a * 2) - 0.5) * 0.12;
+            cv.r[i] *= (float) k; cv.g[i] *= (float) k; cv.b[i] *= (float) k;
+        }
+        return cv.render(true);
+    }
+
     static void save(BufferedImage i, String mod, String name, String out) throws Exception {
         File d = new File(out, mod); d.mkdirs();
         ImageIO.write(i, "png", new File(d, name + ".png"));
@@ -213,6 +272,10 @@ public class IconGen extends ToolGen {
         save(liaison(), "vehicules", "outil_liaison", o);
         save(banque(), "economie", "carte_bancaire", o);
         save(cle(), "economie", "cle_gerant", o);
+        save(chisel(), "arch", "chisel", o);
+        save(hammer(), "arch", "hammer", o);
+        save(pulley(), "arch", "large_pulley", o);
+        save(sawblade(), "arch", "sawblade", o);
         System.out.println("ok");
     }
 }

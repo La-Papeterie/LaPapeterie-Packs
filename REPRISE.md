@@ -27,6 +27,7 @@ Textures (pack Réaliste 512x512) :
 - Télécommande (`tools/RemoteGen.java`, textures/item/remote.png) : générée, pas dans le pack, à valider.
 - Économie/Casino (`tools/MoneyGen.java`) et télécommande : dans `build/`, pas dans le zip ni l'instance.
 - Les autres textures des mods dans « Réaliste 512x512 » sont encore la version automatique (moteur Qualité, identique au pack PBR) : à refaire à la main lot par lot.
+- Fait à la main (20/12) : bouteilles/micro (BottleGen), marquages routiers (RoadGen), bois MalisisDoors + ArchitectureCraft (WoodGen, IconGen). Gardé en automatique : PersoManager, blocs MTR/Véhicules/Économie/Casino, écrans et scène Multimédia, asphalte/pavés, portes entières et rideaux. Aperçus : `pilote-autres/apercus/`. Zip et installation : après accord de Yahiito.
 - Enceinte Bluetooth redessinée et installée (19/12), à tester.
 - Télécommande et AirPods en main : textures de béton vanilla dans le modèle.
 - Reste : microphone (atlas), boîtier, strobe_tube, bouteilles, écrans, appareils de scène, puis les autres mods (pas Electricity).

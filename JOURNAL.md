@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : bois des portes/trappes MalisisDoors (24, tools/WoodGen.java), ArchitectureCraft ajouté au pack (ciseau, marteau, poulie, lame, établi bois/métal). PersoManager gardé en automatique (meilleur). Dans build/ seulement, ni zippé ni installé, pas testé.
 - 20/12/2026 - Yahiito (+Claude) : FlenixRoads, 346 marquages (lignes, pictogrammes, lettres) redessinés sans escaliers, peinture grainée et usée (tools/RoadGen.java). Asphalte, pavés, fissures gardés. Blocs MTR/Véhicules/Économie/Casino gardés (déjà propres). Dans build/ seulement, pas testé en jeu (vérifier la continuité des lignes entre blocs).
 - 20/12/2026 - Yahiito (+Claude) : Multimédia, 24 bouteilles (étiquettes lisibles, verre, capsule) et micro redessinés (tools/BottleGen.java). Gardés en automatique car corrects : écrans, appareils de scène, verres, personnages, images du téléphone. Dans build/ seulement, ni zippé ni installé, pas testé.
 - 19/12/2026 - Yahiito (+Claude) : icônes redessinées (tools/IconGen.java) : 13 connecteurs de rails MTR, radar, carte grise, totem de prix, outil de liaison, carte bancaire, clé de gérant. PersoManager gardé tel quel (version automatique meilleure qu'un lissage). Dans build/ seulement, pas installé ni testé.
