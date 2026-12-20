@@ -397,6 +397,30 @@ public class RoadGen {
     static BufferedImage paint(BufferedImage src, int seed) {
         return paint(src, raster(vector(mask(src, p -> p >>> 24 > 127), src.getWidth())), seed);
     }
+    /** Lignes : les diagonales sont lissées par un flou qui boucle sur les bords (droites d'un bloc à l'autre). */
+    static BufferedImage lines(BufferedImage src, int seed) {
+        int w = src.getWidth(), k = N / w, changes = 0, painted = 0;
+        boolean[] m = mask(src, p -> p >>> 24 > 127);
+        for (int y = 1; y < w; y++) {                        // en diagonale, le début du trait bouge une ligne sur deux
+            int a = -1, b = -1;
+            for (int x = 0; x < w; x++) { if (a < 0 && m[(y - 1) * w + x]) a = x; if (b < 0 && m[y * w + x]) b = x; }
+            if (b >= 0) painted++;
+            if (a >= 0 && b >= 0 && a != b && Math.abs(a - b) <= 2) changes++;
+        }
+        if (changes < 8 || changes * 3 < painted) return paint(src, seed);
+        int r = 3 * k;
+        double[] g = new double[2 * r + 1];
+        double sum = 0;
+        for (int i = -r; i <= r; i++) sum += g[i + r] = Math.exp(-i * i / (0.72 * k * k));
+        double[] h = new double[N * N], v = new double[N * N];
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            for (int i = -r; i <= r; i++) if (m[(y / k) * w + Math.floorMod(x + i, N) / k]) h[y * N + x] += g[i + r] / sum;
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+            for (int i = -r; i <= r; i++) v[y * N + x] += h[Math.floorMod(y + i, N) * N + x] * g[i + r] / sum;
+        int[] o = new int[N * N];
+        for (int i = 0; i < o.length; i++) o[i] = clamp(((v[i] - 0.5) * 14 + 0.5) * 255) << 24 | 0xFFFFFF;
+        return paint(src, image(o), seed);
+    }
     static BufferedImage paint(BufferedImage src, BufferedImage m, int seed) {
         int col = average(src);
         int cr = col >> 16 & 255, cg = col >> 8 & 255, cb = col & 255;
@@ -513,6 +537,7 @@ public class RoadGen {
                 else if (base.startsWith("crack")) o = crack(s, seed);
                 else if (base.startsWith("kerboverlay")) o = kerb(s, seed);
                 else if (base.startsWith("markingword") || base.startsWith("markingspeed") && !base.matches("markingspeed_1[2-5]")) o = lettering(in, base, seed);
+                else if (base.matches("(lineblock|doublelineblock).*")) o = lines(s, seed);
                 else if (base.matches("(lineblock|doublelineblock|iconblock|iconletters|marking).*")) o = paint(s, seed);
                 else o = ground(base, s, seed, variant);
                 ImageIO.write(o, "png", new File(out, name));
