@@ -74,27 +74,25 @@ m.add(noir, [0.5, 12.8, -0.5], [15.5, 13.3, 0], skip="south")
 m.add(noir, [-0.3, -0.01, -0.3], [16.3, 0.8, 16.3], skip="down")
 m.save(E + "distributeur")
 
-# monnayeur : fentes, sébile, boutons
+# monnayeur et TPE : la façade est dessinée par le mod (écran, fentes) : détails sur le dessus, les côtés et le dos
 m = Model.extend(E + "monnayeur", True)
 sombre, corps = m.mat("mon_cap"), m.mat("mon_body", "west")
-m.add(sombre, [5, 2, 3], [11, 2.5, 4], skip="south")
-for x in (5, 10.5):
-    m.add(sombre, [x, 2.5, 3.2], [x + 0.5, 4, 4], skip="south")
-m.add(sombre, [6, 6.2, 3.6], [10, 6.6, 4], skip="south")
-for x in (3, 12):
-    m.add(corps, [x, 1.05, 3.6], [x + 1, 14, 4], skip="south")
-keys(m, corps, 5.5, 15, 6, 4, 3, 1.3, 0.9)
+for y in (3, 4.2, 5.4):
+    m.add(sombre, [4, y, 12], [12, y + 0.5, 12.3], skip="north")
+m.add(corps, [3, 8, 12], [13, 13, 12.3], skip="north")
+m.add(sombre, [11.5, 10, 12.3], [12.3, 11.5, 12.6], skip="north")
+m.add(sombre, [5, 15, 6], [11, 15.4, 10], skip="down")
+m.add(corps, [6, 15.4, 7], [10, 15.7, 9], skip="down")
+for x in (1.6, 14):
+    m.add(sombre, [x, 6, 6], [x + 0.4, 10, 10])
 m.save(E + "monnayeur")
 
-# TPE : écran en retrait, touches, lecteur
 m = Model.extend(E + "tpe")
 corps, clair = m.mat("tpe_body", "west"), m.mat("tpe_printer", "up")
-for x in (5, 10.6):
-    m.add(corps, [x, 0.5, 6.6], [x + 0.4, 5.6, 7], skip="south")
-m.add(corps, [5, 3.4, 6.6], [11, 3.8, 7], skip="south")
-for i in range(3):
-    for j in range(3):
-        m.add(clair, [6.3 + i * 1.3, 1.5 + j * 0.6, 6.6], [7.2 + i * 1.3, 1.9 + j * 0.6, 7], skip="south")
+for x in (4.6, 11):
+    m.add(corps, [x, 0.5, 7.2], [x + 0.4, 5.6, 9.8])
+for y in (2, 3, 4):
+    m.add(corps, [6, y, 10], [10, y + 0.4, 10.3], skip="north")
 m.add(clair, [6.5, 6.5, 8], [9.5, 7.4, 8.4])
 m.save(E + "tpe")
 
