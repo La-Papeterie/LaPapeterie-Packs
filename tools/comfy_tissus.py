@@ -7,7 +7,8 @@ M = {"jersey": "plain cotton jersey t-shirt fabric", "maille": "chunky knitted w
      "molleton": "brushed cotton fleece sweatshirt fabric", "jean": "denim twill jeans fabric", "cuir": "fine grain leather",
      "toile": "cotton canvas fabric", "lin": "natural linen woven fabric", "popeline": "fine cotton poplin shirt fabric",
      "nylon": "ripstop nylon jacket fabric", "laine": "thick wool coat fabric", "paille": "woven straw hat material",
-     "maillesport": "polyester sports mesh knit fabric", "pique": "cotton pique polo shirt fabric"}
+     "maillesport": "polyester sports mesh knit fabric", "pique": "cotton pique polo shirt fabric",
+     "cheveux": "long straight human hair strands hanging vertically from top to bottom, silver grey hair, thousands of fine individual strands grouped in locks, soft glossy highlights, dense hair filling everything"}
 os.makedirs("source/comfy_tissus", exist_ok=True)
 for i, (name, desc) in enumerate(M.items()):
     dst = "source/comfy_tissus/%s.png" % name
