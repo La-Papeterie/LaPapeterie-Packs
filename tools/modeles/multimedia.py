@@ -203,7 +203,7 @@ for n in ("vip_sofa_arm_left", "vip_sofa_arm_right", "vip_sofa_back_left", "vip_
 
 m, mat = bloc("vent_duct")                                                       # brides et rivets
 x0, y0, z0, x1, y1, z1 = box_de(m, 0)
-for y in (y0, y1 - 0.8):
+for y in (y0 + 0.1, y1 - 0.9):                              # 0,1 en retrait : pas de scintillement
     m.add(mat, [x0 - 0.4, y, z0 - 0.4], [x1 + 0.4, y + 0.8, z1 + 0.4])
 fini(m, "vent_duct")
 
