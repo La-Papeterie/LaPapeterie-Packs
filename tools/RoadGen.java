@@ -395,7 +395,9 @@ public class RoadGen {
 
     /** Peinture routière : contours francs, matière de peinture épaisse, usure là où les granulats affleurent. */
     static BufferedImage paint(BufferedImage src, int seed) {
-        BufferedImage m = raster(vector(mask(src, p -> p >>> 24 > 127), src.getWidth()));
+        return paint(src, raster(vector(mask(src, p -> p >>> 24 > 127), src.getWidth())), seed);
+    }
+    static BufferedImage paint(BufferedImage src, BufferedImage m, int seed) {
         int col = average(src);
         int cr = col >> 16 & 255, cg = col >> 8 & 255, cb = col & 255;
         if (cr > 150 && cg > 150 && cb < 110) col = 0xD6AC2C;                       // jaune routier, moins criard
@@ -420,6 +422,28 @@ public class RoadGen {
         int i = (int) fx, j = (int) fy;
         double tx = fx - i, ty = fy - j;
         return (rnd(i, j, seed) * (1 - tx) + rnd(i + 1, j, seed) * tx) * (1 - ty) + (rnd(i, j + 1, seed) * (1 - tx) + rnd(i + 1, j + 1, seed) * tx) * ty - 0.5;
+    }
+
+    static final String[] WORDS = {"STOP", "BUS", "TAXI", "LIVRAISON"}, SPEEDS = {"20", "30", "50"};
+    /** Mots et vitesses : vraie police étirée dans l'emprise du dessin de base (_0, _4...), puis tournée comme lui. */
+    static BufferedImage lettering(File in, String base, int seed) throws Exception {
+        int id = Integer.parseInt(base.substring(base.indexOf('_') + 1)), turn = id % 4;
+        BufferedImage ref = ImageIO.read(new File(in, base.substring(0, base.indexOf('_') + 1) + (id - turn) + ".png"));
+        int w = ref.getWidth(), x0 = w, y0 = w, x1 = 0, y1 = 0;
+        for (int y = 0; y < w; y++) for (int x = 0; x < w; x++) if (ref.getRGB(x, y) >>> 24 > 127) {
+            x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1);
+        }
+        String text = (base.startsWith("markingword") ? WORDS : SPEEDS)[id / 4];
+        double f = N / (double) w;
+        java.awt.font.GlyphVector g = new Font("Arial", Font.BOLD, 200).createGlyphVector(
+                new java.awt.font.FontRenderContext(null, true, true), text);
+        Rectangle2D b = g.getOutline().getBounds2D();
+        AffineTransform t = new AffineTransform();
+        t.quadrantRotate(turn, N / 2.0, N / 2.0);                                      // horaire à l'écran
+        t.translate(x0 * f, y0 * f);
+        t.scale((x1 - x0) * f / b.getWidth(), (y1 - y0) * f / b.getHeight());
+        t.translate(-b.getX(), -b.getY());
+        return paint(ref, raster(new Area(t.createTransformedShape(g.getOutline()))), seed);
     }
 
     static BufferedImage crack(BufferedImage src, int seed) {
@@ -488,7 +512,8 @@ public class RoadGen {
                 if (base.equals("blank")) o = new BufferedImage(N, N, BufferedImage.TYPE_INT_ARGB);
                 else if (base.startsWith("crack")) o = crack(s, seed);
                 else if (base.startsWith("kerboverlay")) o = kerb(s, seed);
-                else if (base.matches("(lineblock|doublelineblock|iconblock|iconletters).*")) o = paint(s, seed);
+                else if (base.startsWith("markingword") || base.startsWith("markingspeed") && !base.matches("markingspeed_1[2-5]")) o = lettering(in, base, seed);
+                else if (base.matches("(lineblock|doublelineblock|iconblock|iconletters|marking).*")) o = paint(s, seed);
                 else o = ground(base, s, seed, variant);
                 ImageIO.write(o, "png", new File(out, name));
             } catch (Exception e) { throw new RuntimeException(name, e); }
