@@ -2,6 +2,7 @@
 
 Entrées les plus récentes en haut. Voir `CLAUDE.md` : lire après chaque pull, compléter après chaque push.
 
+- 20/12/2026 - Yahiito (+Claude) : vêtements PersoManager refaits avec des matières ComfyUI (tools/comfy_tissus.py, tools/VetementGen.java) : 332 tenues en 1024, 222 icônes en 512, couleurs et logos d'origine gardés. Dans build/ seulement ; ni installé ni testé en jeu. Attention au poids mémoire.
 - 20/12/2026 - Yahiito (+Claude) : retouche ComfyUI des portes MalisisDoors (rideaux, champs de force, tranches et interface gardés d'origine). Fin de la retouche de tous les mods (hors Electricity, PersoManager, FlenixRoads). Rien installé ni testé en jeu.
 - 20/12/2026 - Yahiito (+Claude) : modèle 3D détaillé de la caisse du casino (tools/caisse_modele.py), dans build/ seulement, pas testé en jeu. Tables, roulette et chaises sont dessinées par le code du mod : demande envoyée côté Mod Casino.
 - 20/12/2026 - Yahiito (+Claude) : retouche photoréaliste ComfyUI locale (tools/comfy_retouche.py, règles tools/comfy_regles/) sur Véhicules, ArchitectureCraft, Casino, Économie, MTR (hors trains/avion), Multimédia (bouteilles, cartes nominatives et quelques gabarits gardés d'origine). Dans build/ seulement, pas installé ni testé ; originaux dans pilote-autres/avant_comfy/.
